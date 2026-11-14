@@ -1,10 +1,7 @@
 import {
-  Gauge,
+  Cable,
+  ClipboardCheck,
   Waypoints,
-  TabletSmartphone,
-  Users,
-  WifiOff,
-  Wrench,
 } from "lucide-react";
 import Section from "@/components/layout/Section";
 import SectionHeading from "@/components/layout/SectionHeading";
@@ -12,35 +9,22 @@ import Surface from "@/components/layout/Surface";
 
 const problems = [
   {
-    title: "POS disruptions",
-    body: "Terminals that occasionally lag or disconnect during service.",
-    icon: TabletSmartphone,
+    title: "Infrastructure Needs Discovered Too Late",
+    body: "Network connections and equipment locations overlooked during construction can lead to additional work after a space is finished.",
+    icon: Cable,
+    flip: false,
   },
   {
-    title: "Peak-hour slowdowns",
-    body: "Wi-Fi performance drops during lunch or dinner rush.",
-    icon: Gauge,
-    flip: true
-  },
-  {
-    title: "Coverage gaps",
-    body: "Dead zones in patios, kitchens, or back offices.",
-    icon: WifiOff,
-  },
-  {
-    title: "Guest traffic interference",
-    body: "Guest usage affects internal systems and business-critical devices.",
-    icon: Users,
-  },
-  {
-    title: "Unstructured growth",
-    body: "Equipment gets added over time without a clear network plan.",
+    title: "Uncoordinated Technology Vendors",
+    body: "POS, Wi-Fi, and other systems may have overlapping infrastructure needs that aren't addressed together.",
     icon: Waypoints,
+    flip: false,
   },
   {
-    title: "Temporary fixes",
-    body: "Mesh systems or consumer Wi-Fi gear don’t address the root problem.",
-    icon: Wrench,
+    title: "Services That Don't Fit",
+    body: "Internet and managed-network services may have limitations that affect intended features or future flexibility.",
+    icon: ClipboardCheck,
+    flip: false,
   },
 ];
 
@@ -49,11 +33,11 @@ export default function Problems() {
     <Section tone="light" padded="lg">
       <SectionHeading
         align="center"
-        title="Signs Your Network May Be Struggling"
-        body="Network problems rarely begin as full outages. More often, they show up first as recurring friction that disrupts daily operations."
+        title="Better Network Decisions Start Early"
+        body="POS systems, business and guest Wi-Fi, security cameras, and other technologies often rely on the same network infrastructure. When their requirements aren't considered together, businesses can face unexpected installation work, equipment conflicts, or service limitations."
       />
 
-      <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-3">
         {problems.map((problem) => {
           const Icon = problem.icon;
 
@@ -66,18 +50,18 @@ export default function Problems() {
               border
               shadow={false}
             >
-              <div className="flex h-full flex-col items-center text-center">
+              <div className="mx-auto flex h-full w-full max-w-md flex-col items-center gap-4 text-center">
                 <Icon
-                  className={`mb-4 h-7 w-7 text-[var(--pip-orange)]/90 ${problem.flip ? "scale-x-[-1]" : ""}`}
+                  className={`h-7 w-7 text-[var(--pip-orange)]/90 ${problem.flip ? "scale-x-[-1]" : ""}`}
                   strokeWidth={1.8}
                   aria-hidden="true"
                 />
 
-                <h3 className="text-[22px] font-semibold leading-snug text-[var(--pip-ink)]">
+                <h3 className="w-full text-[22px] font-semibold leading-snug text-[var(--pip-ink)] lg:flex lg:min-h-[2lh] lg:items-center lg:justify-center">
                   {problem.title}
                 </h3>
 
-                <p className="mt-1 max-w-[26ch] text-[17px] leading-relaxed text-slate-700 flex-grow">
+                <p className="w-full text-[17px] leading-relaxed text-slate-700">
                   {problem.body}
                 </p>
               </div>
@@ -88,9 +72,9 @@ export default function Problems() {
 
       <div className="mx-auto mt-10 max-w-3xl">
         <p className="text-center text-base font-medium leading-relaxed text-[var(--pip-ink)] md:text-lg">
-          When connectivity becomes unpredictable, attention shifts away from
-          customers, staff, and daily operations. Understanding what is happening in
-          the network is the first step toward restoring stability.
+          Identifying these requirements early can help reduce rework, clarify
+          vendor responsibilities, and support better infrastructure decisions
+          before construction and purchasing commitments are made.
         </p>
       </div>
     </Section>

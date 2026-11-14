@@ -57,43 +57,30 @@ export function ServicesHero({ breadcrumb }: ServicesHeroProps) {
         {/* LEFT: TEXT */}
         <div className="max-w-[42rem]">
           <h1 className="font-heading tracking-heading text-[2rem] font-semibold leading-[1.05] text-[var(--pip-ink)] sm:text-[2.25rem] lg:text-[2.55rem]">
-            Our Wi-Fi & Network Infrastructure Services
+            Network Infrastructure Services for Small Businesses
           </h1>
 
           <div className="mt-6 max-w-xl space-y-4 text-[18px] leading-[1.75] text-slate-700">
             <p>
-              We help San Francisco small businesses design, stabilize, and improve the
-              network infrastructure their operations depend on every day.
+              PluggedIn Pros helps San Francisco businesses plan, implement, and
+              maintain the network infrastructure that supports their daily operations.
             </p>
             <p>
-              Most projects begin with a structured evaluation to understand how your
-              current network is performing — and what’s needed to improve reliability,
-              coverage, and capacity.
+              Whether you&apos;re preparing a new location, upgrading existing
+              systems, or keeping an established network running reliably, we
+              provide focused network expertise and work alongside your technology
+              providers and project partners.
             </p>
           </div>
 
-<div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
-  <Link
-    href="/contact?intent=assessment"
-    className="inline-flex min-h-12 w-full items-center justify-center rounded-md bg-[var(--pip-orange)] px-6 py-3.5 text-[16px] font-semibold text-white no-underline transition hover:brightness-110 sm:w-fit"
-  >
-    Request a Network Reliability Review
-  </Link>
-
-  <Link href="/contact?intent=general">
-    <span className="group/link inline-flex items-center gap-2 text-[16px] font-semibold text-[var(--pip-ink)] no-underline">
-      <span
-        aria-hidden="true"
-        className="text-[17px] text-[var(--pip-orange)] transition-transform duration-200 group-hover/link:translate-x-0.5"
-      >
-        →
-      </span>
-      <span className="underline-offset-4 group-hover/link:underline">
-        Or just reach out
-      </span>
-    </span>
-  </Link>
-</div>
+          <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
+            <Link
+              href="/contact?intent=general"
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-md bg-[var(--pip-orange)] px-6 py-3.5 text-[16px] font-semibold text-white no-underline transition hover:brightness-110 sm:w-fit"
+            >
+              Discuss Your Project
+            </Link>
+          </div>
         </div>
 
         {/* RIGHT: IMAGE */}

@@ -50,10 +50,10 @@ export default function Footer() {
             </Link>
 
             <Link
-              href="/contact?intent=schedule"
+              href="/contact?intent=general"
               className="mt-2 font-medium text-[var(--pip-orange)] underline-offset-4 hover:underline"
             >
-              Schedule Assessment
+              Discuss Your Project
             </Link>
           </div>
 

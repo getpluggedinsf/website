@@ -7,67 +7,74 @@ import Surface from "@/components/layout/Surface";
 const services = [
   {
     number: "01",
-    micro: "START WITH CLARITY",
-    title: "Wi-Fi & Network Reliability Assessment",
-    href: "/services/network-assessment",
-    formHref: "/contact?intent=assessment",
+    label: "Plan & Coordinate",
+    title: "Network Infrastructure Planning & Coordination",
+    value: "Get network requirements addressed before they become expensive problems.",
+    href: "/services/network-planning",
     image: "/images/services/our-services/wifi-network-assessment-small-business-cafe-tablet-analysis-v1.webp",
     imageAlt:
       "Technician analyzing Wi-Fi network performance on a tablet inside a small business café environment",
-    description:
-      "A structured evaluation of how your network is actually performing — including coverage, interference, segmentation, and infrastructure health.",
-    bestFor: [
-      "Unclear network problems",
-      "Inconsistent Wi-Fi performance",
-      "Planning before upgrades",
+    description: [
+      "Opening a new location, renovating an existing space, or introducing new technology involves decisions that affect network infrastructure. POS systems, connected kitchen devices, security systems, wireless coverage, and internet service may all have requirements that need to be considered together.",
+      "We help identify those requirements, clarify infrastructure dependencies, and coordinate with the providers and contractors involved—so network considerations are addressed while there's still time to make informed decisions.",
+      "The result can be a documented planning basis that identifies requirements, unresolved decisions, responsibilities, and recommended next steps.",
     ],
-    primaryCta: "Request a Network Reliability Review",
-    secondaryCta: "Learn more about the Assessment",
+    situations: [
+      "Restaurant openings, renovations, and relocations",
+      "Projects involving multiple technology vendors",
+      "Early planning before equipment purchases or construction",
+    ],
+    cta: "Explore Planning & Coordination",
   },
   {
     number: "02",
-    micro: "RESTORE STABILITY",
-    title: "Network Troubleshooting & Stabilization",
-    href: "/services/network-troubleshooting",
-    formHref: "/contact?intent=troubleshooting",
+    label: "Design & Implement",
+    title: "Network Design, Implementation & Commissioning",
+    value: "Build network infrastructure around how your business actually operates.",
+    href: "/services/network-design-implementation",
     image: "/images/services/our-services/network-rack-ethernet-cable-troubleshooting-v1.webp",
     imageAlt:
       "Technician troubleshooting ethernet connections in a network rack",
-    description:
-      "Identify and fix the issues causing slowdowns, dropouts, and unreliable performance—through targeted tuning, configuration changes, and practical improvements.",
-    bestFor: [
-      "Dropped connections or slow performance",
-      "Peak-hour instability",
-      "Device or guest network conflicts",
+    description: [
+      "Reliable networks require more than selecting equipment. Network design must account for connected systems, wireless coverage, capacity, security requirements, and the physical environment.",
+      "PluggedIn Pros helps translate business requirements into practical network designs, configures and integrates network equipment, coordinates network requirements with qualified installation contractors, and validates the implemented network before handoff.",
+      "Engagements can address a complete network project or a defined portion of the work, depending on project requirements.",
     ],
-    primaryCta: "Get help stabilizing your network",
-    secondaryCta: "Learn more about Troubleshooting",
+    situations: [
+      "New business locations and major renovations",
+      "Network replacements, expansions, and upgrades",
+      "Projects requiring network integration, validation, or commissioning",
+    ],
+    cta: "Explore Design & Implementation",
   },
   {
     number: "03",
-    micro: "BUILD FOR RELIABILITY",
-    title: "Network Design, Installation & Upgrades",
-    href: "/services/network-installation",
-    formHref: "/contact?intent=installation",
+    label: "Maintain & Support",
+    title: "Network Maintenance & Support",
+    value: "Keep your network reliable as your business changes.",
+    href: "/services/network-maintenance-support",
     image: "/images/services/our-services/network-installation-router-small-business-it-rack-v1.webp",
     imageAlt:
       "Technician installing network equipment into a small business IT rack",
-    description:
-      "We design and implement business-grade network infrastructure for environments that require improved coverage, capacity, and long-term reliability—whether that means expanding coverage, upgrading equipment, or designing for a new or changing space.",
-    bestFor: [
-      "New or renovated spaces",
-      "Expanding coverage or capacity",
-      "Outgrown equipment or layout",
+    description: [
+      "An existing network needs attention as equipment ages, business requirements evolve, and new systems are introduced. Problems may also arise that require focused troubleshooting and corrective work.",
+      "PluggedIn Pros provides practical network maintenance, configuration changes, equipment improvements, and troubleshooting to help businesses maintain reliable infrastructure and adapt to changing operational needs.",
+      "Services are provided on demand for defined maintenance, troubleshooting, and network improvement needs, including qualifying networks installed by other providers.",
     ],
-    primaryCta: "Plan your next network upgrade",
-    secondaryCta: "Learn more about Design & Installation",
+    situations: [
+      "Network instability or connectivity problems",
+      "Equipment replacements and configuration changes",
+      "Adding devices, services, or network capabilities",
+      "Maintaining and improving existing infrastructure",
+    ],
+    cta: "Explore Maintenance & Support",
   },
 ] as const;
 
-function BestForList({ items }: { items: readonly string[] }) {
+function CommonSituations({ items }: { items: readonly string[] }) {
   return (
     <div className="mt-6">
-      <p className="text-sm font-semibold text-[var(--pip-ink)]">Best for:</p>
+      <p className="text-sm font-semibold text-[var(--pip-ink)]">Common situations</p>
       <ul className="mt-3 grid gap-2 text-sm leading-6 text-slate-700 sm:grid-cols-3 lg:grid-cols-1">
         {items.map((item) => (
           <li key={item} className="group/item flex gap-2 rounded-md px-2 py-1 transition duration-200 hover:bg-[var(--pip-bg-light)]">
@@ -89,9 +96,9 @@ export function OurServices() {
       />
 
       <p className="mx-auto mt-5 max-w-3xl text-xl leading-[1.6] text-[var(--pip-ink)] md:text-[1.4rem] text-center">
-        You do not need to know exactly what service you need before reaching out.
-        Most work starts with understanding what is happening, then choosing the
-        simplest useful next step.
+        Network requirements change as businesses open, grow, and evolve.
+        PluggedIn Pros offers three complementary service areas, each available
+        according to your project&apos;s needs.
       </p>
 
       <div className="mt-12 space-y-8">
@@ -128,27 +135,26 @@ export function OurServices() {
                 <div className="flex min-h-full flex-col justify-center px-6 py-8 sm:px-8 lg:px-12 lg:py-12">
                   <div className="max-w-xl">
                     <div className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[var(--pip-orange)]">
-                      {service.number} {service.micro}
+                      {service.number} {service.label}
                     </div>
 
                     <h3 className="mt-3 font-heading text-3xl font-semibold leading-tight tracking-heading text-[var(--pip-ink)] md:text-[2rem]">
                       {service.title}
                     </h3>
 
-                    <p className="mt-5 text-[17px] leading-[1.75] text-slate-700">
-                      {service.description}
+                    <p className="mt-5 text-[17px] font-semibold leading-[1.75] text-[var(--pip-ink)]">
+                      {service.value}
                     </p>
 
-                    <BestForList items={service.bestFor} />
+                    <div className="mt-5 space-y-4 text-[17px] leading-[1.75] text-slate-700">
+                      {service.description.map((paragraph) => (
+                        <p key={paragraph}>{paragraph}</p>
+                      ))}
+                    </div>
+
+                    <CommonSituations items={service.situations} />
 
                     <div className="mt-8 flex flex-col items-start gap-4">
-                      <Link
-                        href={service.formHref}
-                        className="inline-flex items-center justify-center rounded-md bg-[var(--pip-orange)] px-5 py-2.5 text-sm font-semibold text-white transition hover:brightness-105"
-                      >
-                        {service.primaryCta}
-                      </Link>
-
                       <Link href={service.href}>
                         <span className="group/link inline-flex items-center gap-2 text-[16px] font-semibold text-[var(--pip-ink)] no-underline">
                           <span
@@ -158,7 +164,7 @@ export function OurServices() {
                             →
                           </span>
                           <span className="underline-offset-4 group-hover/link:underline">
-                            {service.secondaryCta}
+                            {service.cta}
                           </span>
                         </span>
                       </Link>

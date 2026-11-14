@@ -7,20 +7,20 @@ import Link from "next/link";
 
 const reasons = [
   {
-    title: "Deep infrastructure background",
-    body: "Built on decades of experience supporting networked systems and real-world business operations.",
+    title: "Focused Network Expertise",
+    body: "PluggedIn Pros specializes in the network infrastructure that connects business-critical systems, including POS, staff and guest Wi-Fi, security, and other connected technologies.",
   },
   {
-    title: "Restaurant & small-business experience",
-    body: "Hands-on experience in busy operational environments where reliable connectivity matters every day.",
+    title: "Coordination Across Technologies",
+    body: "We work alongside POS providers, ISPs, security vendors, contractors, and other specialists to identify shared network requirements and clarify responsibilities.",
   },
   {
-    title: "Structured problem solving",
-    body: "Root causes are identified and addressed rather than masked by temporary fixes.",
+    title: "Client-Centered Recommendations",
+    body: "We start with your business requirements and recommend practical network solutions that fit your operations, project scope, and budget—not simply a particular vendor's offerings.",
   },
   {
-    title: "Focused expertise",
-    body: "Dedicated exclusively to Wi-Fi and network infrastructure.",
+    title: "Documentation & Clear Handoffs",
+    body: "We document network equipment, configurations, and important infrastructure details so businesses have useful information for ongoing support, maintenance, and future changes.",
   },
 ];
 
@@ -30,7 +30,7 @@ export default function WhyChooseUs() {
       <SectionHeading
         align="center"
         title="Why Small Businesses Choose PluggedIn Pros"
-        body="Reliable networks require thoughtful design, structured troubleshooting, and practical experience."
+        body="Reliable business networks depend on more than individual products or installations. They require focused network expertise, coordination across technologies, and decisions grounded in how the business operates."
       />
 
       <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_0.95fr] lg:items-center">
@@ -73,14 +73,14 @@ export default function WhyChooseUs() {
         </Surface>
       </div>
       <p className="mt-6 text-center text-[16px] leading-relaxed text-slate-700">
-        This work is grounded in{" "}
+        Our approach combines{" "}
         <Link
           href="/about"
           className="font-medium text-[var(--pip-ink)] underline underline-offset-4 decoration-[var(--pip-orange)]/45 hover:decoration-[var(--pip-orange)]"
         >
-          real-world infrastructure experience
+          hands-on experience in business environments
         </Link>{" "}
-        supporting live business environments.
+        with practical planning, implementation, and support.
       </p>
     </Section>
   );

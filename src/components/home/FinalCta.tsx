@@ -11,40 +11,27 @@ export default function FinalCta() {
         {/* LEFT: TEXT */}
         <div className="max-w-[42rem]">
           <h2 className="font-heading tracking-heading text-3xl font-bold text-white md:text-4xl">
-            Start with a Network Assessment
+            Let&apos;s Discuss Your Network Project
           </h2>
 
           <p className="mt-5 text-[17px] leading-[1.8] text-slate-200">
-            If your Wi-Fi or network infrastructure has become unpredictable, the
-            first step is understanding what’s happening in the environment.
+            Opening a new location, renovating an existing space, or planning
+            network improvements? PluggedIn Pros can help you identify
+            infrastructure requirements, coordinate with technology providers,
+            and determine practical next steps.
           </p>
 
           <p className="mt-4 text-[17px] leading-[1.8] text-slate-200">
-            PluggedIn Pros performs structured on-site assessments to identify
-            coverage gaps, interference, equipment limitations, and design issues
-            before recommending next steps.
+            Whether you&apos;re early in planning or need help with an existing
+            network, tell us what you&apos;re working on.
           </p>
 
           <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
             <Link
-              href="/contact?intent=schedule"
+              href="/contact?intent=general"
               className="btn-tap btn-mobile-full inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-md bg-[var(--pip-orange)] px-6 py-3.5 text-[16px] font-medium text-white no-underline transition hover:opacity-90 tracking-[0.02em]"
             >
-              Schedule a Network Assessment
-            </Link>
-
-            <Link href="/services/network-assessment">
-              <span className="group/link inline-flex items-start gap-2 text-[16px] font-semibold text-white no-underline">
-                <span
-                  aria-hidden="true"
-                  className="mt-0.5 text-[17px] font-semibold text-[var(--pip-orange)] transition-transform duration-200 group-hover/link:translate-x-0.5"
-                >
-                  →
-                </span>
-                <span className="underline-offset-4 group-hover/link:underline">
-                  Learn what happens during an assessment
-                </span>
-              </span>
+              Discuss Your Project
             </Link>
           </div>
 

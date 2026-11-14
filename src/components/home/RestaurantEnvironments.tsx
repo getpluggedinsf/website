@@ -5,34 +5,34 @@ import Surface from "@/components/layout/Surface";
 
 export default function RestaurantEnvironments() {
   return (
-    <Section tone="white" padded="lg">
+    <Section tone="light" padded="lg">
       <div className="grid items-center gap-10 lg:grid-cols-[1fr_1fr] lg:gap-12">
         <div className="max-w-2xl">
           <h2 className="font-heading tracking-heading text-3xl font-bold text-[var(--pip-ink)] md:text-4xl">
-            Designed for Restaurant Environments
+            Network Infrastructure for Restaurant Openings & Renovations
           </h2>
 
           <div className="mt-6 space-y-4 text-[17px] leading-[1.8] text-slate-700">
             <p>
-              Restaurant networks often support{" "}
+              Opening a restaurant, renovating an existing space, or expanding
+              operations involves coordinating multiple technology systems—from{" "}
               <strong className="text-[var(--pip-ink)] font-semibold">
-                POS systems, guest Wi-Fi, staff devices, music systems, and
-                security cameras
-              </strong>{" "}
-              at the same time.
+                POS and connected kitchen devices to wireless connectivity,
+                security, and internet service
+              </strong>.
             </p>
 
             <p>
-              These systems need to operate reliably during lunch rush, dinner
-              service, and other high-demand periods when connectivity problems
-              are the most disruptive.
+              Each provider brings its own requirements, but the network
+              infrastructure must support them together. Addressing those
+              dependencies during project planning can help avoid installation
+              conflicts, last-minute changes, and operational problems after opening.
             </p>
 
             <p>
-              PluggedIn Pros designs and stabilizes networks built for these
-              operational conditions — with attention to coverage, segmentation,
-              device load, and infrastructure that can support the way the
-              business actually runs.
+              PluggedIn Pros works with restaurant owners, project teams, and
+              technology vendors to plan, implement, and validate the network
+              infrastructure that connects these systems.
             </p>
           </div>
 
@@ -46,7 +46,7 @@ export default function RestaurantEnvironments() {
                   →
                 </span>
                 <span className="underline-offset-4 group-hover/link:underline">
-                  Explore restaurant environments
+                  Explore Network Services for Restaurants
                 </span>
               </span>
             </Link>
@@ -54,7 +54,7 @@ export default function RestaurantEnvironments() {
         </div>
 
         <Surface
-          tone="light"
+          tone="white"
           padding="sm"
           radius="lg"
           border

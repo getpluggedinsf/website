@@ -7,25 +7,25 @@ import Surface from "@/components/layout/Surface";
 const services = [
   {
     step: "01",
-    title: "Wi-Fi & Network Reliability Assessment",
-    body: "A structured evaluation of coverage, interference, equipment limitations, and network design issues to identify the root causes of instability.",
-    href: "/services/network-assessment",
+    title: "Plan & Coordinate",
+    body: "Identify network requirements before construction or purchasing decisions. Coordinate with technology vendors and clarify infrastructure needs, responsibilities, and dependencies to help prevent costly surprises.",
+    href: "/services/network-planning",
     image: "/images/home/how-we-help/wifi-network-diagnostics-tablet-cafe-v1.webp",
     alt: "Technician analyzing Wi-Fi network diagnostics on a tablet in a café",
   },
   {
     step: "02",
-    title: "Network Troubleshooting & Stabilization",
-    body: "Diagnosis and stabilization of unstable networks through configuration changes, tuning, and targeted fixes so critical systems operate reliably during normal business operations.",
-    href: "/services/network-troubleshooting",
+    title: "Design & Implement",
+    body: "Design, configure, install, and document business network equipment and infrastructure. Coordinate structured cabling and other specialized installation work with qualified contractors, integrate connected systems, and validate network performance before handoff.",
+    href: "/services/network-design-implementation",
     image: "/images/home/how-we-help/network-rack-ethernet-cable-troubleshooting-v1.webp",
     alt: "Technician troubleshooting ethernet connections in a network rack",
   },
   {
     step: "03",
-    title: "Network Design, Installation & Upgrades",
-    body: "Business-grade network upgrades for environments where existing equipment cannot deliver reliable performance, expansion to eliminate coverage gaps, and design and installation for new sites.",
-    href: "/services/network-installation",
+    title: "Maintain & Support",
+    body: "Keep your network infrastructure reliable and aligned with changing business needs. From routine maintenance and configuration changes to equipment upgrades and troubleshooting, PluggedIn Pros provides practical, on-demand support to help your network adapt as your business evolves.",
+    href: "/services/network-maintenance-support",
     image: "/images/home/how-we-help/wifi-access-point-installation-ceiling-technician-v1.webp",
     alt: "Technician installing a ceiling-mounted Wi-Fi access point",
   },
@@ -37,7 +37,7 @@ export default function HowWeHelp() {
       <SectionHeading
         align="center"
         title="How We Help"
-        body="Our work typically begins with understanding the environment, then stabilizing existing systems or improving infrastructure based on what the network actually needs."
+        body="PluggedIn Pros helps businesses plan, implement, and maintain reliable network infrastructure—from early project coordination through installation and ongoing support. Whether you're opening a new location, upgrading an existing network, or addressing changing operational needs, we can help at the stage that fits your project."
       />
 
       <div className="mt-8 grid gap-5 lg:grid-cols-3">
@@ -98,8 +98,9 @@ export default function HowWeHelp() {
 
       <div className="mx-auto mt-8 max-w-3xl">
         <p className="text-center text-base font-medium leading-relaxed text-[var(--pip-ink)] md:text-lg">
-          Start with the environment, resolve the instability, and make
-          improvements that fit how the business actually operates.
+          Whether you&apos;re planning a new project, improving an existing network,
+          or adapting to new requirements, PluggedIn Pros provides focused network
+          expertise when you need it.
         </p>
       </div>
     </Section>

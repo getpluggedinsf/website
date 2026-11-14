@@ -1,27 +1,16 @@
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import {
   buildContactConfirmationEmail,
   buildContactConfirmationHtml,
   buildInternalContactEmail,
+  getContactEnvironment,
 } from "@/lib/contact/email";
-import type {
-  ContactDownNow,
-  ContactIntent,
-  ContactPayload,
-  ContactSpaceSize,
-  ContactTimeline,
-  PreferredContactMethod,
-} from "@/lib/contact/types";
-import {
-  isValidEmail,
-  safeArray,
-  safeText,
-  validateRequiredContactFields,
-} from "@/lib/contact/validation";
-import { sendPostmarkEmail } from "@/lib/mail/postmark";
+import { CONTACT_BODY_LIMIT_BYTES, validateContactPayload } from "@/lib/contact/validation";
+import { PostmarkDeliveryError, sendPostmarkEmail } from "@/lib/mail/postmark";
 
 // ---------- Rate limiting ----------
 const RATE_WINDOW_MS = 10 * 60 * 1000;
@@ -66,7 +55,7 @@ function isAllowedOrigin(req: Request): boolean {
 
   const hostsToCheck = [originHost, refererHost].filter(Boolean) as string[];
 
-  const appEnv = (process.env.NEXT_PUBLIC_APP_ENV ?? "").toLowerCase();
+  const appEnv = getContactEnvironment();
 
   if (hostsToCheck.length === 0) return appEnv !== "production";
 
@@ -91,7 +80,53 @@ function isAllowedOrigin(req: Request): boolean {
   return false;
 }
 
+class ContactBodyTooLarge extends Error {}
+
+async function readContactJson(req: Request): Promise<unknown> {
+  const length = req.headers.get("content-length");
+  if (length && /^\d+$/.test(length) && Number(length) > CONTACT_BODY_LIMIT_BYTES) {
+    void req.body?.cancel().catch(() => {});
+    throw new ContactBodyTooLarge();
+  }
+  const reader = req.body?.getReader();
+  if (!reader) throw new SyntaxError("Missing JSON body");
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > CONTACT_BODY_LIMIT_BYTES) {
+        void reader.cancel().catch(() => {});
+        throw new ContactBodyTooLarge();
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+}
+
+const DELIVERY_ERROR_MESSAGE = "Unable to send your inquiry. Please try again later.";
+
 export async function POST(req: Request) {
+  let inquiryId: string = randomUUID();
+  const environment = getContactEnvironment();
+  let primaryAccepted = false;
+  const diagnostic = (
+    stage: "configuration" | "business_notification" | "customer_confirmation" | "development" | "request",
+    outcome: string,
+    details: { provider_message_id?: string; error_category?: string; status_code?: number } = {},
+    level: "info" | "warn" | "error" = "info",
+  ) => {
+    console[level]("[contact] delivery", { inquiry_id: inquiryId, environment, stage, outcome, ...details });
+  };
+  const failureDetails = (error: unknown) => error instanceof PostmarkDeliveryError
+    ? { error_category: error.code, status_code: error.statusCode }
+    : { error_category: "unexpected" };
+
   try {
     if (!isAllowedOrigin(req)) {
       return NextResponse.json({ ok: false, error: "Forbidden" }, { status: 403 });
@@ -106,168 +141,81 @@ export async function POST(req: Request) {
       );
     }
 
-    const payload = (await req.json()) as ContactPayload;
+    let raw: unknown;
+    try {
+      raw = await readContactJson(req);
+    } catch (error) {
+      return NextResponse.json(
+        { ok: false, error: error instanceof ContactBodyTooLarge ? "Your inquiry is too large. Please shorten it and try again." : "Invalid JSON request." },
+        { status: error instanceof ContactBodyTooLarge ? 413 : 400 },
+      );
+    }
 
-    if (safeText(payload.website)) {
+    // Preserve the successful-looking honeypot response without processing an inquiry.
+    if (raw && typeof raw === "object" && !Array.isArray(raw) &&
+        typeof (raw as Record<string, unknown>).website === "string" &&
+        ((raw as Record<string, unknown>).website as string).trim()) {
       return NextResponse.json({ ok: true, ignored: true }, { status: 200 });
     }
-
-    const intent: ContactIntent =
-      payload.intent === "troubleshooting" ||
-      payload.intent === "upgrade" ||
-      payload.intent === "installation" ||
-      payload.intent === "general"
-        ? payload.intent
-        : "assessment";
-
-    const preferred_contact: PreferredContactMethod =
-      payload.preferred_contact === "email" ||
-      payload.preferred_contact === "phone" ||
-      payload.preferred_contact === "either"
-        ? payload.preferred_contact
-        : "either";
-
-    const required = validateRequiredContactFields(payload);
-    if (!required.ok) {
-      return NextResponse.json({ ok: false, error: required.error }, { status: 400 });
+    const result = validateContactPayload(raw);
+    if (!result.ok) {
+      return NextResponse.json({ ok: false, error: result.error }, { status: 400 });
     }
+    const { intent, full_name, business_name, email, phone, timeline, description } = result.payload;
+    inquiryId = result.payload.inquiry_id || inquiryId;
+    const timestamp = result.payload.timestamp || new Date().toISOString();
 
-    const full_name = required.fullName;
-    const description = required.description;
-
-    const business_name = safeText(payload.business_name) || undefined;
-    const email = safeText(payload.email) || undefined;
-    const phone = safeText(payload.phone) || undefined;
-    const site_address = safeText(payload.site_address) || undefined;
-
-    const timeline: ContactTimeline | undefined =
-      payload.timeline === "asap" ||
-      payload.timeline === "this_week" ||
-      payload.timeline === "this_month" ||
-      payload.timeline === "just_exploring"
-        ? payload.timeline
-        : undefined;
-
-    if (!email || !isValidEmail(email)) {
-      return NextResponse.json(
-        { ok: false, error: "Please provide a valid email address." },
-        { status: 400 }
-      );
-    }
-
-    const assessment_focus = safeArray(payload.assessment_focus);
-    const assessment_concerns = safeText(payload.assessment_concerns) || undefined;
-
-    const troubleshooting_issue_types = safeArray(payload.troubleshooting_issue_types);
-    const troubleshooting_down_now: ContactDownNow | undefined =
-      payload.troubleshooting_down_now === "yes" ||
-      payload.troubleshooting_down_now === "no" ||
-      payload.troubleshooting_down_now === "intermittent"
-        ? payload.troubleshooting_down_now
-        : undefined;
-
-    const upgrade_goals = safeArray(payload.upgrade_goals);
-
-    const installation_project_types = safeArray(payload.installation_project_types);
-    const installation_space_size: ContactSpaceSize | undefined =
-      payload.installation_space_size === "small" ||
-      payload.installation_space_size === "medium" ||
-      payload.installation_space_size === "large" ||
-      payload.installation_space_size === "not_sure"
-        ? payload.installation_space_size
-        : undefined;
-
-    const timestamp = safeText(payload.timestamp) || new Date().toISOString();
-
-    const MAIL_MODE = (process.env.MAIL_MODE ?? "log").toLowerCase();
+    // Log-only execution requires an explicit development choice; never default to success.
+    const mode = (process.env.MAIL_MODE ?? "").trim().toLowerCase();
     const MAIL_TO = process.env.MAIL_TO ?? "help@getpluggedinsf.com";
-    const MAIL_FROM =
-      process.env.MAIL_FROM ?? "PluggedIn Pros Support <help@getpluggedinsf.com>";
-
-    if (MAIL_MODE === "postmark" && !process.env.POSTMARK_SERVER_TOKEN) {
-      return NextResponse.json(
-        { ok: false, error: "Email is not configured (missing POSTMARK_SERVER_TOKEN)." },
-        { status: 500 }
-      );
+    const MAIL_FROM = process.env.MAIL_FROM ?? "PluggedIn Pros Support <help@getpluggedinsf.com>";
+    const deliveryConfigured = !!process.env.POSTMARK_SERVER_TOKEN?.trim() &&
+      !!MAIL_TO.trim() && !!MAIL_FROM.trim() && !/[\r\n]/.test(MAIL_FROM + MAIL_TO);
+    if (mode === "log" && environment === "development") {
+      diagnostic("development", "log_only");
+      return NextResponse.json({ ok: true, inquiry_id: inquiryId, delivery: "log_only" });
+    }
+    if (mode !== "postmark" || !deliveryConfigured) {
+      diagnostic("configuration", "invalid", { error_category: "mail_configuration" }, "error");
+      return NextResponse.json({ ok: false, inquiry_id: inquiryId, error: DELIVERY_ERROR_MESSAGE }, { status: 503 });
     }
 
     const internal = buildInternalContactEmail({
-      intent,
-      full_name,
-      business_name,
-      email,
-      phone,
-      preferred_contact,
-      site_address,
-      timeline,
-      description,
-      assessment_focus,
-      assessment_concerns,
-      troubleshooting_issue_types,
-      troubleshooting_down_now,
-      upgrade_goals,
-      installation_project_types,
-      installation_space_size,
-      timestamp,
+      inquiry_id: inquiryId, intent, full_name, business_name, email, phone, timeline, description, timestamp,
     });
-
-    const confirm = buildContactConfirmationEmail({
-      intent,
-      full_name,
-      business_name,
-      description,
-    });
-
-    if (MAIL_MODE === "log") {
-      console.log("[contact] internal:", {
-        from: MAIL_FROM,
-        to: MAIL_TO,
-        subject: internal.subject,
+    try {
+      const accepted = await sendPostmarkEmail({
+        From: MAIL_FROM, To: MAIL_TO, Subject: internal.subject, TextBody: internal.body, ReplyTo: email,
       });
-      console.log(internal.body);
-
-      console.log("[contact] user-confirm:", {
-        from: MAIL_FROM,
-        to: email,
-        subject: confirm.subject,
-      });
-      console.log(confirm.body);
-
-      return NextResponse.json({ ok: true }, { status: 200 });
+      primaryAccepted = true;
+      diagnostic("business_notification", "accepted", { provider_message_id: accepted.messageId });
+    } catch (error) {
+      const outcome = error instanceof PostmarkDeliveryError ? error.outcome : "uncertain";
+      diagnostic("business_notification", outcome, failureDetails(error), "error");
+      return NextResponse.json({ ok: false, inquiry_id: inquiryId, error: DELIVERY_ERROR_MESSAGE }, { status: 502 });
     }
 
-    if (MAIL_MODE === "postmark") {
-      await sendPostmarkEmail({
-        From: MAIL_FROM,
-        To: MAIL_TO,
-        Subject: internal.subject,
-        TextBody: internal.body,
-        ReplyTo: email,
-      });
-
-      await sendPostmarkEmail({
+    try {
+      const confirmationInput = { inquiry_id: inquiryId, intent, full_name, business_name, description };
+      const confirm = buildContactConfirmationEmail(confirmationInput);
+      const accepted = await sendPostmarkEmail({
         From: MAIL_FROM,
         To: email,
         Subject: confirm.subject,
         TextBody: confirm.body,
-        HtmlBody: buildContactConfirmationHtml({
-          intent,
-          full_name,
-          business_name,
-          description,
-        }),
+        HtmlBody: buildContactConfirmationHtml(confirmationInput),
         ReplyTo: "help@getpluggedinsf.com",
       });
-
-      return NextResponse.json({ ok: true }, { status: 200 });
+      diagnostic("customer_confirmation", "accepted", { provider_message_id: accepted.messageId });
+    } catch (error) {
+      diagnostic("customer_confirmation", "failed", failureDetails(error), "warn");
     }
-
-    return NextResponse.json({ ok: false, error: "Invalid MAIL_MODE." }, { status: 500 });
-  } catch (err) {
-    console.error("[contact] error:", err);
+    return NextResponse.json({ ok: true, inquiry_id: inquiryId });
+  } catch {
+    diagnostic("request", primaryAccepted ? "accepted" : "uncertain", { error_category: "unexpected" }, "error");
     return NextResponse.json(
-      { ok: false, error: err instanceof Error ? err.message : "Server error." },
-      { status: 500 }
+      primaryAccepted ? { ok: true, inquiry_id: inquiryId } : { ok: false, inquiry_id: inquiryId, error: DELIVERY_ERROR_MESSAGE },
+      { status: primaryAccepted ? 200 : 500 },
     );
   }
 }
