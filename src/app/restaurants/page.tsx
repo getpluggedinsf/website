@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
+import { Check, ClipboardCheck, ClipboardX, Construction, FileCheck, Network, ScanSearch, Waypoints } from "lucide-react";
 import Section from "@/components/layout/Section";
 import Surface from "@/components/layout/Surface";
-import { HoverImage } from "@/components/common/HoverImage";
 
 export const metadata: Metadata = {
   title: "Restaurant Network Planning & Infrastructure",
@@ -20,252 +20,308 @@ export const metadata: Metadata = {
 
 const scenarios = [
   {
-    title: "The connections weren't planned before construction",
-    description:
-      "A restaurant finishes its renovation before discovering that kitchen printers, POS terminals, or wireless access points need network connections in locations where cabling wasn't provided. Adding those connections afterward can mean additional expense, exposed cabling, or disruption to the finished space.",
+    title: "Missing Infrastructure Requirements",
+    description: "POS terminals, kitchen printers, and Wi-Fi access points may need connections in locations that weren't considered during construction. Adding cabling after walls and ceilings are closed can mean costly rework, exposed cabling, or delays as opening day approaches.",
+    icon: Construction,
   },
   {
-    title: "The technology providers have different requirements",
-    description:
-      "A POS provider, security installer, and internet service provider may each have specific connectivity or equipment requirements. Without someone reviewing how those requirements fit together, important dependencies can be overlooked until installation or commissioning.",
+    title: "Overlooking Existing Infrastructure",
+    description: "Taking over an existing restaurant doesn't necessarily mean starting from scratch. Evaluating existing cabling and network equipment can help you avoid replacing infrastructure that could be reused while identifying limitations that need to be addressed before opening.",
+    icon: ScanSearch,
   },
   {
-    title: "The network doesn't fit the way the restaurant operates",
-    description:
-      "A restaurant selects internet or wireless equipment without fully considering its connected devices, physical environment, or operational needs. The result may be a network that requires changes just as the business is preparing to open.",
+    title: "Overlapping Technology Requirements",
+    description: "Your POS provider may require dedicated wireless equipment that cannot also support guest or staff Wi-Fi. Understanding how different providers' requirements fit together early can help avoid unexpected equipment purchases, additional cabling, and compromises in network functionality or support.",
+    icon: Waypoints,
   },
-];
+  {
+    title: "Unsuitable Equipment and Services",
+    description: "A managed Wi-Fi service may seem like the right choice until you discover it doesn't support a feature you need, such as collecting guest email addresses. Discovering these limitations after signing a long-term contract can leave you paying for additional equipment or services.",
+    icon: ClipboardX,
+  },
+] as const;
 
-const capabilities = [
+const stages = [
   {
-    title: "Planning and coordination",
-    description:
-      "We identify network requirements, review technology dependencies, clarify responsibilities, and help resolve important questions before equipment purchases or construction decisions create unnecessary complications.",
+    title: "Plan & Coordinate",
+    description: "Evaluate existing infrastructure, establish network requirements, and bring together the requirements of your technology providers. We help clarify responsibilities and resolve important infrastructure questions before construction, equipment purchases, or service commitments.",
+    icon: ClipboardCheck,
+    href: "/services/network-planning",
+    label: "Explore Planning & Coordination"
   },
   {
-    title: "Network design and implementation",
-    description:
-      "We develop practical network designs, select and configure appropriate equipment, and coordinate network requirements with qualified installation contractors and technology providers.",
+    title: "Design & Implement",
+    description: "Translate your restaurant's requirements into a practical network design. We select, configure, and install network equipment and coordinate specialized installation work with qualified contractors to help ensure your infrastructure supports the way your restaurant operates.",
+    icon: Network,
+    href: "/services/network-design-implementation",
+    label: "Explore Design & Implementation"
   },
   {
-    title: "Testing, documentation, and handoff",
-    description:
-      "We validate the implemented network against agreed requirements and document relevant equipment, configurations, and connections so the finished installation can be understood and maintained.",
+    title: "Validate & Document",
+    description: "Test the implemented network against agreed requirements and document relevant equipment, configurations, and connections. We help establish a reliable, understandable foundation for opening day, ongoing maintenance, and future changes.",
+    icon: FileCheck,
+    href: null,
+    label: null
   },
-];
+] as const;
+
+const networkChallenges = [
+  "Unreliable Wi-Fi or intermittent connectivity",
+  "POS terminals and kitchen printers losing connectivity",
+  "New POS, security, or audiovisual systems",
+  "Aging or poorly documented network equipment",
+  "Changes to internet service or wireless requirements"
+] as const;
 
 export default function RestaurantsPage() {
   return (
     <main className="w-full">
-      <Section tone="navy" padded="lg">
-        <nav aria-label="Breadcrumb" className="mb-10 text-sm text-slate-300">
+      <Section tone="warm" padded="md">
+        <nav aria-label="Breadcrumb" className="mb-10 text-sm text-slate-500">
           <ol className="flex flex-wrap items-center gap-2">
             <li className="flex items-center gap-2">
-              <Link href="/" className="hover:text-white hover:underline">
+              <Link href="/" className="no-underline transition hover:text-[var(--pip-ink)] hover:underline">
                 Home
               </Link>
               <span aria-hidden="true" className="text-slate-400">/</span>
             </li>
-            <li><span aria-current="page">Restaurants</span></li>
+            <li><span aria-current="page" className="text-slate-600">Restaurants</span></li>
           </ol>
         </nav>
-        <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
-          <div className="min-w-0 max-w-3xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--pip-orange)]">
+        <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
+          <div className="max-w-[42rem]">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[color:var(--pip-orange-text,#c44320)]">
               RESTAURANT NETWORK INFRASTRUCTURE
             </p>
-            <h1 className="mt-4 font-heading text-4xl font-bold leading-tight tracking-heading text-white md:text-5xl">
-              Your restaurant has enough moving parts. Don&apos;t let the network become another surprise.
+            <h1 className="mt-4 font-heading tracking-heading text-[2rem] font-semibold leading-[1.05] text-[var(--pip-ink)] sm:text-[2.25rem] lg:text-[2.55rem]">
+              Better Network Decisions Now. Fewer Surprises on Opening Day.
             </h1>
-            <div className="mt-6 space-y-4 text-[17px] leading-[1.75] text-slate-200">
+            <div className="mt-6 max-w-xl space-y-4 text-[18px] leading-[1.75] text-slate-700">
               <p>
-                Opening a restaurant, renovating an existing space, or preparing a
-                new location means coordinating contractors, equipment, technology
-                providers, and countless operational details. Your POS system,
-                kitchen printers, Wi-Fi, internet service, security, and other
-                connected technologies all depend on network infrastructure that
-                needs to work together.
+                Opening or renovating a restaurant means juggling contractors,
+                equipment purchases, technology providers, staffing, and countless
+                operational details. Although your POS system, kitchen printers,
+                Wi-Fi, security cameras, and other connected technologies may come
+                from different providers, they all rely on a common foundation: your
+                restaurant&apos;s network.
               </p>
               <p>
-                PluggedIn Pros helps San Francisco restaurants plan, implement,
-                and maintain that infrastructure. From a small café opening to a
-                more extensive restaurant renovation, we identify network
-                requirements, coordinate with technology providers, and help
-                ensure the finished network supports the way your restaurant operates.
+                PluggedIn Pros helps San Francisco restaurants take some of the
+                technical burden out of preparing for opening day. We evaluate
+                existing infrastructure, identify new network requirements, and
+                coordinate network-related decisions with your technology providers
+                and project team. From a small café opening to a more extensive
+                restaurant buildout, we provide network planning, implementation,
+                and ongoing support tailored to the way your restaurant operates.
               </p>
             </div>
-            <div className="mt-8">
-              <Link
-                href="/contact?intent=general"
-                className="btn-tap btn-mobile-full inline-flex min-h-12 items-center justify-center rounded-md bg-[var(--pip-orange)] px-6 py-3.5 text-[16px] font-semibold text-white no-underline transition hover:brightness-105"
-              >
+            <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
+              <Link href="/contact?intent=general" className="btn-tap btn-mobile-full inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-md bg-[var(--pip-orange)] px-6 py-3.5 text-[16px] font-medium text-white no-underline transition hover:opacity-90">
                 Discuss Your Restaurant Project
               </Link>
             </div>
           </div>
-          <div className="group/image relative aspect-[4/3] w-full overflow-hidden rounded-lg lg:max-w-[560px] lg:justify-self-end">
+          <div className="group/image relative aspect-[5/4] w-full overflow-hidden rounded-xl shadow-sm">
             <Image
-              src="/images/restaurants/restaurant-wifi-network-busy-dining-room-pos-v1.webp"
-              alt="Busy restaurant environment with staff and connected point of sale technology"
+              src="/images/restaurants/restaurant-interior-preparing-for-service-v1.webp"
+              alt="Restaurant staff preparing the dining room and point-of-sale system before service."
               fill
-              className="object-cover transition duration-300 group-hover/image:scale-[1.02]"
               sizes="(min-width: 1024px) 45vw, 100vw"
               priority
+              className="object-cover transition-transform duration-700 ease-out motion-safe:group-hover/image:scale-[1.02] motion-reduce:transition-none"
+            />
+          </div>
+        </div>
+      </Section>
+
+      <Section tone="mid" padded="lg">
+        <div className="mx-auto max-w-3xl text-center">
+          <h2 className="font-heading tracking-heading text-3xl font-semibold text-[var(--pip-ink)] md:text-4xl">
+            Avoid Costly Network Surprises
+          </h2>
+          <p className="mt-5 text-base leading-relaxed text-slate-700 md:text-lg">
+            Restaurant technology is often selected and installed by different
+            providers. Each may understand its own equipment and services, but
+            without coordinated planning, important network requirements can be
+            overlooked until decisions become difficult or expensive to change.
+          </p>
+        </div>
+        <div className="mt-10 grid gap-6 md:grid-cols-2">
+          {scenarios.map((scenario) => {
+            const Icon = scenario.icon;
+            return (
+              <Surface key={scenario.title} tone="white" padding="md" radius="md" border shadow={false}>
+                <div className="flex items-start gap-3">
+                  <Icon className="mt-1 h-6 w-6 shrink-0 text-[var(--pip-orange)]" strokeWidth={1.8} aria-hidden="true" />
+                  <h3 className="text-[22px] font-semibold leading-snug text-[var(--pip-ink)]">{scenario.title}</h3>
+                </div>
+                <p className="mt-3 text-[17px] leading-[1.75] text-slate-700">{scenario.description}</p>
+              </Surface>
+            );
+          })}
+        </div>
+        <p className="mx-auto mt-10 max-w-3xl text-center text-[17px] leading-[1.75] text-slate-700">
+          <strong className="font-semibold">
+            Identifying these issues early gives you more options while decisions are
+            still relatively easy and inexpensive to change.
+          </strong>
+        </p>
+      </Section>
+
+      <Section tone="white" padded="lg">
+        <div className="mx-auto max-w-3xl text-center">
+          <h2 className="font-heading tracking-heading text-3xl font-semibold text-[var(--pip-ink)] md:text-4xl">
+            Network Expertise From Planning Through Opening
+          </h2>
+          <p className="mt-5 text-base leading-relaxed text-slate-700 md:text-lg">
+            You shouldn&apos;t have to become a network specialist to open a
+            restaurant. PluggedIn Pros helps you understand your infrastructure
+            needs, navigate technology decisions, and coordinate network
+            requirements with the other professionals involved in your project—so
+            you can spend more time focusing on your restaurant.
+          </p>
+        </div>
+        <div className="mt-10 grid gap-5 lg:grid-cols-3">
+          {stages.map((stage) => {
+            const Icon = stage.icon;
+            return (
+              <Surface key={stage.title} tone="white" padding="md" radius="md" border shadow={false} className="h-full">
+                <div className="flex h-full flex-col">
+                  <div className="flex items-start gap-3">
+                    <Icon className="mt-1 h-6 w-6 shrink-0 text-[var(--pip-orange)]" strokeWidth={1.8} aria-hidden="true" />
+                    <h3 className="text-[22px] font-semibold leading-snug text-[var(--pip-ink)]">{stage.title}</h3>
+                  </div>
+                  <p className="mt-3 text-[17px] leading-[1.75] text-slate-700">{stage.description}</p>
+                  {stage.href && (
+                    <div className="mt-auto pt-6">
+                      <Link href={stage.href} className="group/link inline-flex items-center gap-2 text-[16px] font-semibold text-[var(--pip-ink)] no-underline">
+                        <span aria-hidden="true" className="text-[17px] text-[var(--pip-orange)] transition-transform duration-200 group-hover/link:translate-x-0.5">→</span>
+                        <span className="underline-offset-4 group-hover/link:underline">{stage.label}</span>
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              </Surface>
+            );
+          })}
+        </div>
+      </Section>
+
+      <Section tone="light" padded="lg">
+        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-12">
+          <div className="max-w-2xl lg:order-last">
+            <h2 className="font-heading tracking-heading text-3xl font-semibold text-[var(--pip-ink)] md:text-4xl">
+              The Right Level of Support for Your Restaurant
+            </h2>
+            <div className="mt-6 space-y-4 text-[17px] leading-[1.75] text-slate-700">
+              <p>
+                Not every restaurant needs an extensive network planning engagement or
+                a completely new network.
+              </p>
+              <p>
+                If you&apos;re opening a small café or taking over an existing
+                restaurant space, you may simply need help determining what
+                infrastructure can be reused, confirming POS and wireless
+                requirements, or identifying a few important changes before opening.
+              </p>
+              <p>
+                A more extensive renovation or a project involving multiple technology
+                providers may benefit from detailed network planning, design, and
+                coordination throughout the project.
+              </p>
+              <p>
+                <strong className="font-semibold">Our involvement is tailored to what your restaurant actually needs.</strong>{" "}
+                Engage us to address a specific infrastructure question, evaluate an
+                existing network, or support your project from early planning through opening.
+              </p>
+              <p>
+                Planning and coordination are available as standalone services. You
+                are not required to engage PluggedIn Pros for network implementation.
+              </p>
+            </div>
+          </div>
+          <div className="group/image relative aspect-[5/4] w-full overflow-hidden rounded-xl shadow-sm lg:order-first">
+            <Image
+              src="/images/restaurants/engagement-flexibility/neighborhood-cafe-operations-v1.webp"
+              alt="A café worker behind the counter of a small neighborhood café."
+              fill
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="object-cover transition-transform duration-700 ease-out motion-safe:group-hover/image:scale-[1.02] motion-reduce:transition-none"
             />
           </div>
         </div>
       </Section>
 
       <Section tone="white" padded="lg">
-        <div className="max-w-3xl">
-          <h2 className="font-heading text-3xl font-semibold leading-tight tracking-heading text-[var(--pip-ink)] md:text-4xl">
-            Small network oversights can create big problems later.
-          </h2>
-          <p className="mt-6 text-[17px] leading-[1.75] text-slate-700">
-            Restaurant technology is often selected and installed by different
-            providers. Each may understand its own equipment, but the network
-            requirements connecting those systems aren&apos;t always considered together.
-          </p>
-        </div>
-        <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-3">
-          {scenarios.map((scenario) => (
-            <div key={scenario.title} className="min-w-0 border-t border-[var(--pip-border)] pt-5">
-              <h3 className="text-[22px] font-semibold leading-snug text-[var(--pip-ink)]">
-                {scenario.title}
-              </h3>
-              <p className="mt-3 max-w-md text-[17px] leading-[1.75] text-slate-700">
-                {scenario.description}
+        <h2 className="mx-auto max-w-3xl text-center font-heading tracking-heading text-3xl font-semibold text-[var(--pip-ink)] md:text-4xl">
+          Supporting Your Restaurant Beyond Opening Day
+        </h2>
+        <div className="mt-10 grid items-start gap-8 lg:grid-cols-2 lg:gap-12">
+          <div className="max-w-xl">
+            <div className="space-y-4 text-[17px] leading-[1.75] text-slate-700">
+              <p>
+                Your restaurant&apos;s network needs will continue to evolve after
+                opening. Equipment ages, new technologies are introduced, and
+                connectivity problems can interrupt daily operations.
+              </p>
+              <p>
+                PluggedIn Pros provides focused troubleshooting, maintenance, and
+                network improvements to help keep your infrastructure reliable,
+                manageable, and aligned with the changing needs of your restaurant.
+              </p>
+              <p>
+                We also support networks installed by other providers, subject to an
+                evaluation of the existing equipment, configuration, and available
+                access.
               </p>
             </div>
-          ))}
-        </div>
-        <p className="mt-10 max-w-3xl text-[17px] leading-[1.75] text-slate-700">
-          Identifying these issues early helps restaurant owners and project teams
-          make informed decisions while there is still time to address them.
-        </p>
-      </Section>
-
-      <Section tone="mid" padded="lg">
-        <div className="max-w-3xl">
-          <h2 className="font-heading text-3xl font-semibold leading-tight tracking-heading text-[var(--pip-ink)] md:text-4xl">
-            Network expertise from early planning through implementation.
-          </h2>
-          <p className="mt-6 text-[17px] leading-[1.75] text-slate-700">
-            PluggedIn Pros focuses on the network infrastructure that connects and
-            supports restaurant technology. We help bring network requirements
-            into focus, develop practical solutions, and coordinate network-related
-            work with the other providers involved in the project.
-          </p>
-        </div>
-        <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-3">
-          {capabilities.map((capability) => (
-            <Surface key={capability.title} padding="md" radius="lg" border shadow={false}>
-              <h3 className="text-[22px] font-semibold leading-snug text-[var(--pip-ink)]">
-                {capability.title}
-              </h3>
-              <p className="mt-3 text-[17px] leading-[1.75] text-slate-700">
-                {capability.description}
-              </p>
-            </Surface>
-          ))}
-        </div>
-        <div className="mt-10 max-w-3xl border-t border-[var(--pip-border)] pt-8">
-          <h3 className="font-heading text-2xl font-semibold leading-snug text-[var(--pip-ink)]">
-            The right level of involvement for your project
-          </h3>
-          <div className="mt-5 space-y-4 text-[17px] leading-[1.75] text-slate-700">
-            <p>
-              Not every restaurant needs an extensive network planning engagement.
-              A small café or counter-service location may need help confirming
-              POS connectivity, wireless requirements, internet service, and a few
-              critical cabling locations before work begins.
-            </p>
-            <p>
-              A larger restaurant, substantial renovation, or project involving
-              multiple technology providers may require more detailed planning,
-              design, and coordination.
-            </p>
-            <p>
-              PluggedIn Pros can tailor its involvement to the project&apos;s actual
-              requirements—whether that means resolving a handful of important
-              infrastructure questions or supporting network design and
-              implementation through opening.
-            </p>
+            <div className="mt-6">
+              <Link href="/services/network-maintenance-support" className="group/link inline-flex items-center gap-2 text-[16px] font-semibold text-[var(--pip-ink)] no-underline">
+                <span aria-hidden="true" className="text-[17px] text-[var(--pip-orange)] transition-transform duration-200 group-hover/link:translate-x-0.5">→</span>
+                <span className="underline-offset-4 group-hover/link:underline">Explore Network Maintenance &amp; Support</span>
+              </Link>
+            </div>
           </div>
-        </div>
-      </Section>
-
-      <Section tone="white" padded="lg">
-        <div className="max-w-3xl">
-          <h2 className="font-heading text-2xl font-semibold leading-tight tracking-heading text-[var(--pip-ink)] md:text-3xl">
-            Already operating? We can help with your existing network, too.
-          </h2>
-          <div className="mt-6 space-y-4 text-[17px] leading-[1.75] text-slate-700">
-            <p>
-              Restaurant networks change over time. New devices are added,
-              equipment is replaced, configurations evolve, and connectivity
-              problems can interrupt daily operations.
-            </p>
-            <p>
-              PluggedIn Pros provides focused troubleshooting, maintenance, and
-              network improvements for existing restaurants, including qualifying
-              networks installed by other providers.
-            </p>
-            <p>
-              Whether you&apos;re dealing with unreliable Wi-Fi, disconnected devices,
-              an upcoming POS upgrade, or network equipment that has become
-              difficult to manage, we can help identify what needs attention and
-              recommend practical next steps.
-            </p>
-          </div>
-          <div className="mt-6">
-            <Link
-              href="/services/network-maintenance-support"
-              className="font-semibold text-[var(--pip-ink)] underline underline-offset-4 decoration-[var(--pip-orange)]/45 hover:decoration-[var(--pip-orange)]"
-            >
-              Explore Network Maintenance &amp; Support
-            </Link>
-          </div>
+          <Surface tone="light" padding="md" radius="md" border shadow={false} className="sm:p-8">
+            <h3 className="font-heading text-2xl font-semibold leading-snug text-[var(--pip-ink)]">
+              Common Restaurant Network Challenges
+            </h3>
+            <ul className="mt-5 space-y-4 text-[17px] leading-[1.75] text-slate-700">
+              {networkChallenges.map((challenge) => (
+                <li key={challenge} className="flex gap-3">
+                  <Check className="mt-1 h-5 w-5 shrink-0 text-[var(--pip-orange)]" strokeWidth={1.8} aria-hidden="true" />
+                  <span>{challenge}</span>
+                </li>
+              ))}
+            </ul>
+          </Surface>
         </div>
       </Section>
 
       <Section tone="navy" padded="xl">
-        <div className="grid items-center gap-10 lg:grid-cols-[1fr_0.9fr] lg:gap-14">
-          <div className="min-w-0 max-w-2xl">
-            <h2 className="font-heading text-3xl font-semibold leading-tight tracking-heading text-white md:text-4xl">
-              Let&apos;s discuss your restaurant project.
-            </h2>
-            <div className="mt-6 space-y-4 text-[18px] leading-[1.75] text-slate-200">
-              <p>
-                Whether you&apos;re planning a new restaurant, renovating an existing
-                location, or making changes to your network infrastructure, we&apos;d
-                like to hear what you&apos;re working on.
-              </p>
-              <p>
-                You don&apos;t need to have all the technical requirements figured
-                out before contacting us. An initial conversation can help
-                determine where network expertise would be useful and what the
-                appropriate next steps might be.
-              </p>
-            </div>
-            <div className="mt-8">
-              <Link
-                href="/contact?intent=general"
-                className="btn-tap btn-mobile-full inline-flex min-h-12 items-center justify-center rounded-md bg-[var(--pip-orange)] px-6 py-3.5 text-[16px] font-semibold text-white no-underline transition hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-[var(--pip-orange)] focus:ring-offset-2 focus:ring-offset-[var(--pip-navy)]"
-              >
-                Discuss Your Restaurant Project
-              </Link>
-            </div>
-            <p className="mt-8 text-sm font-medium text-slate-300">
-              Response within one business day.
-            </p>
+        <div className="mx-auto max-w-3xl text-center">
+          <h2 className="font-heading tracking-heading text-3xl font-bold text-white md:text-4xl">
+            Let&apos;s Discuss Your Restaurant Project
+          </h2>
+          <p className="mt-5 text-[17px] leading-[1.8] text-slate-200">
+            Whether you&apos;re reviewing plans for a new restaurant, taking over an
+            existing space, or already working with contractors and technology
+            providers, an early conversation can help identify where network
+            expertise would be useful.
+          </p>
+          <p className="mt-4 text-[17px] leading-[1.8] text-slate-200">
+            <strong className="font-semibold">
+              You don&apos;t need to have all the technical requirements figured out before reaching out.
+            </strong>{" "}
+            Tell us what you&apos;re working on, and we&apos;ll discuss your needs and
+            explore practical next steps.
+          </p>
+          <div className="mt-8 flex justify-center">
+            <Link href="/contact?intent=general" className="btn-tap btn-mobile-full inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-md bg-[var(--pip-orange)] px-6 py-3.5 text-[16px] font-medium text-white no-underline transition hover:opacity-90 tracking-[0.02em]">
+              Discuss Your Restaurant Project
+            </Link>
           </div>
-          <HoverImage
-            src="/images/restaurants/restaurant-owner-network-consultation-laptop-v1.webp"
-            alt="Technician discussing network performance with restaurant owner over a laptop at a bar"
-            sizes="(min-width: 1024px) 40vw, 100vw"
-            className="rounded-lg"
-          />
+          <p className="mt-4 text-sm font-medium text-slate-300">Response within one business day.</p>
         </div>
       </Section>
     </main>

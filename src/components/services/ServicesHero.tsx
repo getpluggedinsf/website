@@ -66,10 +66,11 @@ export function ServicesHero({ breadcrumb }: ServicesHeroProps) {
               maintain the network infrastructure that supports their daily operations.
             </p>
             <p>
-              Whether you&apos;re preparing a new location, upgrading existing
-              systems, or keeping an established network running reliably, we
-              provide focused network expertise and work alongside your technology
-              providers and project partners.
+              Whether you&apos;re preparing a new location, evaluating the
+              infrastructure in an existing space, or addressing a specific network
+              challenge, we provide focused network expertise tailored to your
+              business requirements. We work alongside your technology providers
+              and project partners as needed.
             </p>
           </div>
 
@@ -85,12 +86,12 @@ export function ServicesHero({ breadcrumb }: ServicesHeroProps) {
 
         {/* RIGHT: IMAGE */}
         <div className="relative w-full">
-          <div className="group/image relative aspect-[4/3] w-full overflow-hidden rounded-2xl shadow-lg">
+          <div className="group/image relative aspect-[4/3] w-full overflow-hidden rounded-xl shadow-sm">
             <Image
               src="/images/services/hero/busy-restaurant-network-environment-small-business-wifi-v1.webp"
               alt="Busy restaurant interior with staff and customers in a fast-paced environment, representing real-world conditions where reliable Wi-Fi and network performance are essential for small business operations."
               fill
-              className="object-cover transition duration-300 group-hover/image:scale-[1.03]"
+              className="object-cover transition-transform duration-700 ease-out motion-safe:group-hover/image:scale-[1.02] motion-reduce:transition-none"
               sizes="(min-width: 1024px) 50vw, 100vw"
               priority
             />

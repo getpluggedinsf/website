@@ -62,7 +62,7 @@ export default function Nav() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-[var(--pip-border)] bg-white/95 backdrop-blur">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="mx-auto max-w-[var(--pip-layout-max-width)] px-4 sm:px-6">
         <div className="flex min-h-16 items-center justify-between gap-4 py-3">
           <Link
             href="/"
@@ -216,7 +216,7 @@ export default function Nav() {
       </div>
 
       <div id="mobile-navigation" hidden={!menuOpen} className="border-t border-[var(--pip-border)] bg-white lg:hidden">
-        <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6">
+        <div className="mx-auto max-w-[var(--pip-layout-max-width)] px-4 py-4 sm:px-6">
           <nav className="flex flex-col gap-1">
             <div>
               <button
