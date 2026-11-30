@@ -1,296 +1,214 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import Image from "next/image";
+import { Compass, FileCheck, Handshake, Target } from "lucide-react";
 import Section from "@/components/layout/Section";
-import Surface from "@/components/layout/Surface";
-import { ServiceHero } from "@/components/services/detail/ServiceHero";
-import { ServicesFinalCta } from "@/components/services/ServicesFinalCta";
-import {
-  BadgeDollarSign,
-  Camera,
-  Check,
-  CreditCard,
-  Music,
-  TabletSmartphone,
-  Wifi,
-} from "lucide-react";
 
-export const metadata = {
-  title: "About PluggedIn Pros",
+export const metadata: Metadata = {
+  title: "About",
   description:
-    "Learn about PluggedIn Pros and the experience behind a structured approach to reliable Wi-Fi and network infrastructure for small businesses.",
+    "Learn about PluggedIn Pros, a founder-led San Francisco network infrastructure business built on decades of enterprise systems experience and hands-on restaurant and small-business networking work.",
   alternates: { canonical: "/about" },
   openGraph: {
-    title: "About PluggedIn Pros",
+    title: "About",
     description:
-      "Learn about PluggedIn Pros and the experience behind a structured approach to reliable Wi-Fi and network infrastructure for small businesses.",
+      "Learn about PluggedIn Pros, a founder-led San Francisco network infrastructure business built on decades of enterprise systems experience and hands-on restaurant and small-business networking work.",
     url: "/about",
   },
 };
 
-const operationalSystems = [
-  { label: "POS terminals", icon: CreditCard },
-  { label: "Handheld ordering devices", icon: TabletSmartphone },
-  { label: "Guest Wi-Fi", icon: Wifi },
-  { label: "Streaming systems", icon: Music },
-  { label: "Security cameras", icon: Camera },
-  { label: "Payment systems", icon: BadgeDollarSign },
-];
-
-const approachSteps = [
+const principles = [
   {
-    step: "01",
-    title: "Assessment",
-    body: "Understand how the network behaves under real conditions.",
+    title: "Business Requirements First",
+    body: "We begin by understanding how your business operates, which technology systems it depends on, and what your network needs to support. Those requirements guide our recommendations—not the other way around.",
+    icon: Target,
   },
   {
-    step: "02",
-    title: "Stabilization",
-    body: "Resolve configuration issues and performance bottlenecks.",
+    title: "Coordination Across Technologies",
+    body: "POS providers, internet service providers, cabling installers, security vendors, and other specialists each bring their own requirements. We help identify shared dependencies and clarify network-related responsibilities so their work can fit together.",
+    icon: Handshake,
   },
   {
-    step: "03",
-    title: "Design & Improvement",
-    body: "Upgrade infrastructure when needed to support long-term reliability.",
+    title: "Practical, Independent Recommendations",
+    body: "We consider your existing infrastructure, operational needs, project scope, and budget when evaluating network solutions. Our objective is to recommend what makes sense for your business, rather than introduce unnecessary equipment, services, or complexity.",
+    icon: Compass,
   },
-];
-
-const sanFranciscoChallenges = [
-  "Dense wireless interference",
-  "Multi-tenant buildings",
-  "Older construction",
-  "Outdoor coverage requirements",
-  "High device density",
-];
-
-function NarrativeCard({
-  title,
-  children,
-  tone = "white",
-}: {
-  title: string;
-  children: React.ReactNode;
-  tone?: "white" | "mid";
-}) {
-  return (
-    <Section tone={tone} padded="lg">
-      <Surface
-        padding="lg"
-        radius="lg"
-        border
-        shadow={false}
-        className="mx-auto max-w-3xl bg-white transition duration-200 hover:border-[var(--pip-ink)] hover:shadow-sm"
-      >
-        <h2 className="text-center font-heading text-3xl font-semibold leading-tight tracking-heading text-[var(--pip-ink)] md:text-4xl">
-          {title}
-        </h2>
-
-        <div className="mt-6 space-y-4 text-left text-[17px] leading-[1.75] text-slate-700">
-          {children}
-        </div>
-      </Surface>
-    </Section>
-  );
-}
-
-function OperationalEnvironmentGrid() {
-  return (
-    <Section tone="white" padded="lg">
-      <div className="mx-auto max-w-3xl text-center">
-        <h2 className="font-heading text-3xl font-semibold leading-tight tracking-heading text-[var(--pip-ink)] md:text-4xl">
-          Experience in Operational Environments
-        </h2>
-        <p className="mt-4 text-[17px] leading-[1.7] text-slate-700">
-          Restaurant and small business networks often support multiple systems at the same time:
-        </p>
-      </div>
-
-      <div className="mx-auto mt-8 grid max-w-4xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {operationalSystems.map((item) => {
-          const Icon = item.icon;
-
-          return (
-            <Surface
-              key={item.label}
-              padding="md"
-              radius="lg"
-              border
-              shadow={false}
-              className="bg-white text-center transition duration-200 hover:-translate-y-0.5 hover:border-[var(--pip-ink)] hover:shadow-sm"
-            >
-              <Icon
-                className="mx-auto mb-4 h-6 w-6 text-[var(--pip-orange)]"
-                strokeWidth={2}
-                aria-hidden="true"
-              />
-
-              <p className="text-[16px] font-semibold leading-snug text-[var(--pip-ink)]">
-                {item.label}
-              </p>
-            </Surface>
-          );
-        })}
-      </div>
-    </Section>
-  );
-}
-
-function StructuredApproach() {
-  return (
-    <Section tone="mid" padded="lg">
-      <div className="mx-auto max-w-3xl text-center">
-        <h2 className="font-heading text-3xl font-semibold leading-tight tracking-heading text-[var(--pip-ink)] md:text-4xl">
-          A Structured Approach to Reliable Networks
-        </h2>
-        <p className="mt-4 text-[17px] leading-[1.7] text-slate-700">
-          Work typically follows a simple progression:
-        </p>
-      </div>
-
-      <div className="mx-auto mt-8 grid gap-4 md:grid-cols-3">
-        {approachSteps.map((step) => (
-          <Surface
-            key={step.step}
-            padding="md"
-            radius="lg"
-            border
-            shadow={false}
-            className="group/card bg-white text-center transition duration-200 hover:-translate-y-0.5 hover:border-[var(--pip-ink)] hover:shadow-sm"
-          >
-            <div className="mx-auto flex h-10 w-10 items-center justify-center text-sm font-bold tracking-[0.12em] text-[var(--pip-orange)] transition duration-200 group-hover/card:rounded-full group-hover/card:bg-[var(--pip-orange)]/10 group-hover/card:scale-105">
-              {step.step}
-            </div>
-            <h3 className="mt-2 text-[17px] font-semibold leading-snug text-[var(--pip-ink)]">
-              {step.title}
-            </h3>
-            <p className="mt-3 text-[15px] leading-6 text-slate-700">
-              {step.body}
-            </p>
-          </Surface>
-        ))}
-      </div>
-    </Section>
-  );
-}
-
-function SanFranciscoChecklist() {
-  return (
-    <Section tone="white" padded="lg">
-      <Surface
-        padding="lg"
-        radius="lg"
-        border
-        shadow={false}
-        className="mx-auto max-w-3xl bg-white transition duration-200 hover:border-[var(--pip-ink)] hover:shadow-sm"
-      >
-        <h2 className="font-heading text-3xl font-semibold leading-tight tracking-heading text-[var(--pip-ink)] md:text-4xl">
-          Serving San Francisco Small Businesses
-        </h2>
-
-        <p className="mt-4 text-[17px] leading-[1.7] text-slate-700">
-          San Francisco environments present unique challenges:
-        </p>
-
-        <ul className="mt-5 grid gap-x-8 gap-y-2 text-[16px] leading-7 text-slate-700 sm:grid-cols-2">
-          {sanFranciscoChallenges.map((item) => (
-            <li
-              key={item}
-              className="group/item flex gap-3 rounded-md px-2 py-1.5 transition duration-200 hover:bg-[var(--pip-bg-light)]"
-            >
-              <Check
-                className="mt-1 h-5 w-5 shrink-0 text-[var(--pip-orange)] transition duration-200 group-hover/item:scale-110"
-                strokeWidth={2.6}
-              />
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
-      </Surface>
-    </Section>
-  );
-}
+  {
+    title: "Infrastructure You Can Maintain",
+    body: "We emphasize thoughtful implementation, testing, and documentation so that your network can be understood, maintained, and adapted as your business evolves. Where specialized installation work is required, we coordinate with qualified contractors.",
+    icon: FileCheck,
+  },
+] as const;
 
 export default function AboutPage() {
   return (
     <main className="w-full">
-      <ServiceHero
-        breadcrumb={[
-          { label: "Home", href: "/" },
-          { label: "About" },
-        ]}
-        eyebrow="About PluggedIn Pros"
-        title="Practical Network Infrastructure for San Francisco Small Businesses"
-        description="PluggedIn Pros focuses on improving the reliability of Wi-Fi and network environments that businesses depend on every day."
-        image={{
-          src: "/images/about/restaurant-network-technician-rack-assessment-v1.webp",
-          alt: "Technician working on a laptop connected to a network rack in a restaurant environment, analyzing network systems",
-        }}
-        primaryCta={{
-          label: "Start with a Network Assessment",
-          href: "/contact?intent=assessment",
-        }}
-        secondaryCta={{
-          label: "Or just reach out",
-          href: "/contact?intent=general",
-        }}
-      />
+      <Section tone="warm" padded="md">
+        <nav aria-label="Breadcrumb" className="mb-10 text-sm text-slate-500">
+          <ol className="flex flex-wrap items-center gap-2">
+            <li className="flex items-center gap-2">
+              <Link href="/" className="no-underline transition hover:text-[var(--pip-ink)] hover:underline">
+                Home
+              </Link>
+              <span aria-hidden="true" className="text-slate-400">/</span>
+            </li>
+            <li><span aria-current="page" className="text-slate-600">About</span></li>
+          </ol>
+        </nav>
+        <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
+          <div className="max-w-[42rem]">
+            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[color:var(--pip-orange-text,#c44320)]">
+              ABOUT PLUGGEDIN PROS
+            </p>
+            <h1 className="mt-4 font-heading tracking-heading text-[2rem] font-semibold leading-[1.05] text-[var(--pip-ink)] sm:text-[2.25rem] lg:text-[2.55rem]">
+              Focused Network Expertise, Grounded in Real-World Experience
+            </h1>
+            <div className="mt-6 max-w-xl space-y-4 text-[18px] leading-[1.75] text-slate-700">
+              <p>
+                PluggedIn Pros is an independent San Francisco business specializing
+                in network infrastructure for restaurants and small businesses. We
+                help businesses make informed network decisions, coordinate
+                technology requirements, and build reliable infrastructure that
+                supports their daily operations.
+              </p>
+              <p>
+                Founded by Mark Steiner, PluggedIn Pros brings together decades of
+                enterprise infrastructure experience and hands-on work with
+                networking and technology systems in operating businesses.
+              </p>
+              <p>
+                Our focus is on practical solutions that reflect each
+                business&apos;s needs, from early planning and implementation
+                through ongoing maintenance and support.
+              </p>
+            </div>
+            <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
+              <Link href="/contact?intent=general" className="btn-tap btn-mobile-full inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-md bg-[var(--pip-orange)] px-6 py-3.5 text-[16px] font-medium text-white no-underline transition hover:opacity-90">
+                Discuss Your Project
+              </Link>
+            </div>
+          </div>
+          <div className="group/image relative aspect-[5/4] w-full overflow-hidden rounded-xl shadow-sm">
+            <Image
+              src="/images/about/hero/san-francisco-neighborhood-businesses-v1.webp"
+              alt="Neighborhood cafés and independent shops along a tree-lined, San Francisco-inspired streetscape."
+              fill
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              priority
+              className="object-contain transition-transform duration-700 ease-out motion-safe:group-hover/image:scale-[1.02] motion-reduce:transition-none"
+            />
+          </div>
+        </div>
+      </Section>
 
-      <NarrativeCard title="A Focus on Reliable Network Infrastructure">
-        <p>
-          Many IT providers offer broad support across everything from email to devices to software.
-        </p>
-        <p>
-          PluggedIn Pros focuses specifically on Wi-Fi and network infrastructure — the foundation that modern business systems depend on.
-        </p>
-        <p>
-          POS systems, handheld devices, guest Wi-Fi, cameras, and payment systems all rely on stable connectivity. When the network becomes unreliable, these systems often appear to fail even when they’re functioning correctly.
-        </p>
-        <p>
-          Our work focuses on making those environments stable, predictable, and built for real-world usage.
-        </p>
-      </NarrativeCard>
+      <Section tone="white" padded="lg">
+        <h2 className="mx-auto max-w-3xl text-center font-heading tracking-heading text-3xl font-semibold text-[var(--pip-ink)] md:text-4xl">
+          Experience Across Enterprise and Small-Business Environments
+        </h2>
+        <div className="mx-auto mt-10 grid max-w-6xl items-start gap-8 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-12">
+          <figure className="mx-auto w-full max-w-xs lg:mx-0">
+            <Image
+              src="/images/about/founder/mark-steiner-headshot-v1.webp"
+              alt="Mark Steiner, founder of PluggedIn Pros."
+              width={800}
+              height={800}
+              sizes="(min-width: 352px) 320px, calc(100vw - 32px)"
+              className="h-auto w-full rounded-xl"
+            />
+            <figcaption className="mt-4 text-left text-[17px] leading-[1.75] text-slate-700">
+              <p className="text-[var(--pip-ink)]"><strong className="font-semibold">Mark Steiner</strong></p>
+              <p className="mt-1">Founder, PluggedIn Pros</p>
+            </figcaption>
+          </figure>
+          <div className="min-w-0 max-w-3xl space-y-4 text-[17px] leading-[1.75] text-slate-700">
+            <p>
+              Mark began his technology career supporting UNIX systems and networked
+              infrastructure in enterprise environments. Over more than two decades,
+              his work included production systems, networking services, monitoring,
+              infrastructure upgrades, and other systems where reliability and
+              operational continuity were essential.
+            </p>
+            <p>
+              Beginning in 2015, his work increasingly focused on small-business and
+              restaurant technology. As an independent consultant and later as a
+              network and systems technician, he designed, installed, configured,
+              and troubleshot networks supporting POS systems, wireless devices,
+              surveillance, audiovisual systems, and other connected technologies.
+            </p>
+            <p>
+              Working in operating restaurants and small businesses provided
+              firsthand experience with the challenges that arise when technology
+              systems are selected and installed independently, without sufficient
+              consideration of their shared network requirements.
+            </p>
+            <p>
+              PluggedIn Pros was founded to help businesses address these
+              challenges, bringing network expertise into the decision-making
+              process earlier and providing practical support throughout the life of
+              their infrastructure.
+            </p>
+          </div>
+        </div>
+      </Section>
 
-      <NarrativeCard title="Built on Real-World Infrastructure Experience" tone="mid">
-        <p>
-          PluggedIn Pros is led by Mark Steiner, a San Francisco technology professional with decades of experience working with networked systems and infrastructure.
-        </p>
-        <p>
-          His background includes early work in UNIX systems administration and enterprise environments supporting production systems where reliability was critical.
-        </p>
-        <p>
-          More recently, he spent nearly a decade working directly in restaurant technology environments — installing POS systems, configuring networks, and supporting infrastructure during live service.
-        </p>
-        <p>
-          This combination of enterprise systems experience and hands-on restaurant work informs how PluggedIn Pros approaches network design today.
-        </p>
-      </NarrativeCard>
+      <Section tone="light" padded="lg">
+        <div className="mx-auto max-w-3xl text-center">
+          <h2 className="font-heading tracking-heading text-3xl font-semibold text-[var(--pip-ink)] md:text-4xl">
+            How We Approach Your Network
+          </h2>
+          <p className="mt-5 text-base leading-relaxed text-slate-700 md:text-lg">
+            Every business has different technology requirements, physical
+            constraints, and operational priorities. Our approach is built around
+            understanding those differences and making network decisions that serve
+            the business.
+          </p>
+        </div>
+        <ul className="mx-auto mt-10 grid max-w-6xl gap-8 md:grid-cols-2 lg:gap-12">
+          {principles.map((principle) => {
+            const Icon = principle.icon;
+            return (
+              <li key={principle.title}>
+                <div className="flex items-start gap-3">
+                  <Icon className="mt-1 h-6 w-6 shrink-0 text-[var(--pip-orange)]" strokeWidth={1.8} aria-hidden="true" />
+                  <h3 className="text-[22px] font-semibold leading-snug text-[var(--pip-ink)]">
+                    {principle.title}
+                  </h3>
+                </div>
+                <p className="mt-3 text-[17px] leading-[1.75] text-slate-700">
+                  {principle.body}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+      </Section>
 
-      <OperationalEnvironmentGrid />
-      <StructuredApproach />
-      <SanFranciscoChecklist />
-
-      <NarrativeCard title="Practical Infrastructure, Built to Work" tone="mid">
-        <p>
-          PluggedIn Pros was founded to provide small businesses with access to practical network infrastructure expertise.
-        </p>
-        <p>
-          The goal is simple: stable, predictable networks that support daily operations.
-        </p>
-      </NarrativeCard>
-
-      <ServicesFinalCta
-        title="Start with a Network Assessment"
-        body="If your network has become unreliable or unpredictable, a structured assessment is the first step toward understanding what’s happening and what to do next."
-        image={{
-          src: "/images/about/restaurant-owner-consultation-network-discussion-v1.webp",
-          alt: "Technician having a relaxed conversation with a restaurant owner at a bar, discussing network improvements",
-        }}
-        primaryCta={{
-          label: "Start with a Network Assessment",
-          href: "/contact?intent=assessment",
-        }}
-        secondaryCta={{
-          label: "Or just reach out",
-          href: "/contact?intent=general",
-        }}
-      />
+      <Section tone="navy" padded="xl">
+        <div className="mx-auto max-w-3xl text-center">
+          <h2 className="font-heading tracking-heading text-3xl font-bold text-white md:text-4xl">
+            Let&apos;s Discuss Your Network Needs
+          </h2>
+          <p className="mt-5 text-[17px] leading-[1.8] text-slate-200">
+            Whether you&apos;re planning a new location, improving existing
+            infrastructure, or addressing a network problem, we can help you
+            determine an appropriate next step.
+          </p>
+          <p className="mt-4 text-[17px] leading-[1.8] text-slate-200">
+            <strong className="font-semibold">
+              You don&apos;t need to have all the technical details figured out
+              before reaching out.
+            </strong>{" "}
+            Tell us about your business and what you&apos;re working on, and
+            we&apos;ll explore practical next steps together.
+          </p>
+          <div className="mt-8 flex justify-center">
+            <Link href="/contact?intent=general" className="btn-tap btn-mobile-full inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-md bg-[var(--pip-orange)] px-6 py-3.5 text-[16px] font-medium text-white no-underline transition hover:opacity-90 tracking-[0.02em]">
+              Discuss Your Project
+            </Link>
+          </div>
+          <p className="mt-4 text-sm font-medium text-slate-300">Response within one business day.</p>
+        </div>
+      </Section>
     </main>
   );
 }

@@ -9,7 +9,7 @@ export default function IntentOptions({
 }) {
   return (
     <fieldset className="grid gap-3 lg:grid-cols-2">
-      <legend className="sr-only">What can we help you with today?</legend>
+      <legend className="sr-only">What would you like to discuss?</legend>
 
       {INTENT_OPTIONS.map((option) => {
         const checked = intent === option.value;
@@ -26,6 +26,8 @@ export default function IntentOptions({
                 className="mt-1"
                 type="radio"
                 name="intent"
+                value={option.value}
+                required
                 checked={checked}
                 onChange={() => onChange(option.value)}
               />

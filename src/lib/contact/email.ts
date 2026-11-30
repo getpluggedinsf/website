@@ -1,152 +1,46 @@
+import { CONTACT_INTENT_LABELS, CONTACT_TIMELINE_LABELS } from "@/lib/contact/types";
 import type {
   BuiltEmail,
-  ContactDownNow,
   ContactEmailInput,
   ContactIntent,
-  ContactSpaceSize,
-  ContactTimeline,
-  PreferredContactMethod,
 } from "@/lib/contact/types";
 
-function humanizeIntent(intent: ContactIntent) {
-  switch (intent) {
-    case "assessment":
-      return "Request an Assessment";
-    case "troubleshooting":
-      return "Help Troubleshooting a Problem";
-    case "upgrade":
-      return "Upgrade or Improve an Existing Network";
-    case "installation":
-      return "New Installation or Project";
-    case "general":
-      return "General Question";
-  }
-}
-
-function humanizePreferredContact(value: PreferredContactMethod) {
-  switch (value) {
-    case "email":
-      return "Email";
-    case "phone":
-      return "Phone";
-    case "either":
-      return "Either";
-  }
-}
-
-function humanizeTimeline(value?: ContactTimeline) {
-  switch (value) {
-    case "asap":
-      return "ASAP";
-    case "this_week":
-      return "This week";
-    case "this_month":
-      return "This month";
-    case "just_exploring":
-      return "Just exploring";
-    default:
-      return "";
-  }
-}
-
-function humanizeDownNow(value?: ContactDownNow) {
-  switch (value) {
-    case "yes":
-      return "Yes";
-    case "no":
-      return "No";
-    case "intermittent":
-      return "Intermittent";
-    default:
-      return "";
-  }
-}
-
-function humanizeSpaceSize(value?: ContactSpaceSize) {
-  switch (value) {
-    case "small":
-      return "Small";
-    case "medium":
-      return "Medium";
-    case "large":
-      return "Large";
-    case "not_sure":
-      return "Not sure";
-    default:
-      return "";
-  }
+export function getContactEnvironment(): "production" | "preview" | "development" {
+  const appEnv = (process.env.NEXT_PUBLIC_APP_ENV ?? "").trim().toLowerCase();
+  const vercelEnv = (process.env.VERCEL_ENV ?? "").trim().toLowerCase();
+  // A production deployment must not be weakened by a conflicting app label.
+  if (appEnv === "production" || vercelEnv === "production") return "production";
+  if (appEnv === "preview" || appEnv === "development") return appEnv;
+  if (vercelEnv === "preview" || vercelEnv === "development") return vercelEnv;
+  return process.env.NODE_ENV === "production" ? "production" : "development";
 }
 
 function getSubjectPrefix() {
-  const appEnv = (process.env.NEXT_PUBLIC_APP_ENV ?? "").toLowerCase();
-
-  if (appEnv === "production") return "";
-  if (appEnv === "preview") return "[PREVIEW] ";
-  if (appEnv === "development") return "[DEV] ";
-
-  if (process.env.VERCEL_ENV === "preview") return "[PREVIEW] ";
-  if (process.env.VERCEL_ENV === "production") return "";
-
-  return "[DEV] ";
+  const environment = getContactEnvironment();
+  return environment === "production" ? "" : environment === "preview" ? "[PREVIEW] " : "[DEV] ";
 }
 
 export function buildInternalContactEmail(input: ContactEmailInput): BuiltEmail {
   const prefix = getSubjectPrefix();
-  const subject = `${prefix}New contact form submission — ${humanizeIntent(input.intent)} — ${input.full_name}`;
-
-  const conditionalSections: string[] = [];
-
-  if (input.intent === "assessment") {
-    conditionalSections.push(
-      "Assessment details",
-      `Focus: ${input.assessment_focus.join(", ") || ""}`,
-      `Concerns: ${input.assessment_concerns ?? ""}`
-    );
-  }
-
-  if (input.intent === "troubleshooting") {
-    conditionalSections.push(
-      "Troubleshooting details",
-      `Issue types: ${input.troubleshooting_issue_types.join(", ") || ""}`,
-      `Anything down right now: ${humanizeDownNow(input.troubleshooting_down_now)}`
-    );
-  }
-
-  if (input.intent === "upgrade") {
-    conditionalSections.push(
-      "Upgrade details",
-      `Improvement goals: ${input.upgrade_goals.join(", ") || ""}`
-    );
-  }
-
-  if (input.intent === "installation") {
-    conditionalSections.push(
-      "Project details",
-      `Project types: ${input.installation_project_types.join(", ") || ""}`,
-      `Space size: ${humanizeSpaceSize(input.installation_space_size)}`
-    );
-  }
+  const subject = `${prefix}New contact form submission — ${CONTACT_INTENT_LABELS[input.intent]} — ${input.full_name}`;
 
   const body = [
     "New website contact / intake submission",
+    `Inquiry ID: ${input.inquiry_id}`,
     "",
-    "Intent",
-    `Intent: ${humanizeIntent(input.intent)}`,
+    "Request category",
+    `Request category: ${CONTACT_INTENT_LABELS[input.intent]}`,
     `Timestamp: ${input.timestamp}`,
     "",
     "Contact information",
     `Full Name: ${input.full_name}`,
-    `Business Name: ${input.business_name ?? ""}`,
+    ...(input.business_name ? [`Business Name: ${input.business_name}`] : []),
     `Email: ${input.email ?? ""}`,
-    `Phone: ${input.phone ?? ""}`,
-    `Preferred contact: ${humanizePreferredContact(input.preferred_contact)}`,
+    ...(input.phone ? [`Phone: ${input.phone}`] : []),
     "",
     "Project basics",
-    `Site Address: ${input.site_address ?? ""}`,
-    `Timeline: ${humanizeTimeline(input.timeline)}`,
+    ...(input.timeline ? [`Timeline: ${CONTACT_TIMELINE_LABELS[input.timeline]}`] : []),
     "",
-    ...conditionalSections,
-    ...(conditionalSections.length > 0 ? [""] : []),
     "Description",
     input.description,
   ].join("\n");
@@ -155,6 +49,7 @@ export function buildInternalContactEmail(input: ContactEmailInput): BuiltEmail 
 }
 
 export function buildContactConfirmationEmail(input: {
+  inquiry_id: string;
   intent: ContactIntent;
   full_name: string;
   business_name?: string;
@@ -168,15 +63,16 @@ export function buildContactConfirmationEmail(input: {
       "Hi,",
       "",
       "We received your request:",
+      `Reference: ${input.inquiry_id}`,
       "",
-      `Type: ${humanizeIntent(input.intent)}`,
+      `Request category: ${CONTACT_INTENT_LABELS[input.intent]}`,
       `Name: ${input.full_name}`,
       ...(input.business_name ? [`Business: ${input.business_name}`] : []),
       "",
       "Summary:",
       `"${input.description}"`,
       "",
-      "We’ll follow up within one business day.",
+      "We'll review your inquiry and respond within one business day.",
       "",
       "Best,",
       "PluggedIn Pros",
@@ -185,6 +81,7 @@ export function buildContactConfirmationEmail(input: {
 }
 
 export function buildContactConfirmationHtml(input: {
+  inquiry_id: string;
   intent: ContactIntent;
   full_name: string;
   business_name?: string;
@@ -210,8 +107,9 @@ export function buildContactConfirmationHtml(input: {
             <tr>
               <td style="padding:0 32px 16px 32px;font-size:16px;line-height:1.6;color:#334155;">
                 <p style="margin:0 0 16px 0;">We received your request:</p>
+                <p style="margin:0 0 8px 0;"><strong>Reference:</strong> ${escapeHtml(input.inquiry_id)}</p>
 
-                <p style="margin:0 0 8px 0;"><strong>Type:</strong> ${escapeHtml(humanizeIntent(input.intent))}</p>
+                <p style="margin:0 0 8px 0;"><strong>Request category:</strong> ${escapeHtml(CONTACT_INTENT_LABELS[input.intent])}</p>
                 <p style="margin:0 0 8px 0;"><strong>Name:</strong> ${escapeHtml(input.full_name)}</p>
                 ${businessLine}
 
@@ -220,7 +118,7 @@ export function buildContactConfirmationHtml(input: {
                   ${escapeHtml(input.description)}
                 </blockquote>
 
-                <p style="margin:20px 0 0 0;">We’ll follow up within one business day.</p>
+                <p style="margin:20px 0 0 0;">We'll review your inquiry and respond within one business day.</p>
               </td>
             </tr>
             <tr>

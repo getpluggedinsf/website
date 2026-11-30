@@ -15,7 +15,7 @@ export default function Container<T extends ElementType = "div">({
   const Tag = (as ?? "div") as ElementType;
 
   return (
-    <Tag className={`mx-auto max-w-6xl px-4 sm:px-6 ${className}`} {...props}>
+    <Tag className={`mx-auto max-w-[var(--pip-layout-max-width)] px-4 sm:px-6 ${className}`} {...props}>
       {children}
     </Tag>
   );

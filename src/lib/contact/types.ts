@@ -1,72 +1,38 @@
-export type ContactIntent =
-  | "assessment"
-  | "troubleshooting"
-  | "upgrade"
-  | "installation"
-  | "general";
+export type ContactIntent = "project" | "existing" | "general";
 
-export type PreferredContactMethod = "email" | "phone" | "either";
+export const CONTACT_INTENT_LABELS: Record<ContactIntent, string> = {
+  project: "A new location, renovation, or network project",
+  existing: "An existing network issue or improvement",
+  general: "Something else / I'm not sure yet",
+};
 
-export type ContactTimeline =
-  | "asap"
-  | "this_week"
-  | "this_month"
-  | "just_exploring";
+export const CONTACT_TIMELINE_LABELS = {
+  asap: "As soon as possible",
+  within_month: "Within the next month",
+  one_to_three_months: "In 1–3 months",
+  more_than_three_months: "More than 3 months away",
+  exploring: "Just exploring / Not sure",
+} as const;
 
-export type ContactDownNow = "yes" | "no" | "intermittent";
-
-export type ContactSpaceSize = "small" | "medium" | "large" | "not_sure";
+export type ContactTimeline = keyof typeof CONTACT_TIMELINE_LABELS;
 
 export type ContactPayload = {
+  inquiry_id?: string;
   source?: "contact";
-  intent?: ContactIntent;
-
-  full_name?: string;
+  intent: ContactIntent;
+  full_name: string;
   business_name?: string;
-  email?: string;
+  email: string;
   phone?: string;
-  preferred_contact?: PreferredContactMethod;
-
-  site_address?: string;
   timeline?: ContactTimeline;
-  description?: string;
-
-  assessment_focus?: string[];
-  assessment_concerns?: string;
-
-  troubleshooting_issue_types?: string[];
-  troubleshooting_down_now?: ContactDownNow;
-
-  upgrade_goals?: string[];
-
-  installation_project_types?: string[];
-  installation_space_size?: ContactSpaceSize;
-
+  description: string;
   website?: string;
   timestamp?: string;
 };
 
-export type ContactEmailInput = {
-  intent: ContactIntent;
-  full_name: string;
-  business_name?: string;
-  email?: string;
-  phone?: string;
-  preferred_contact: PreferredContactMethod;
-  site_address?: string;
-  timeline?: ContactTimeline;
-  description: string;
-  assessment_focus: string[];
-  assessment_concerns?: string;
-  troubleshooting_issue_types: string[];
-  troubleshooting_down_now?: ContactDownNow;
-  upgrade_goals: string[];
-  installation_project_types: string[];
-  installation_space_size?: ContactSpaceSize;
+export type ContactEmailInput = Omit<ContactPayload, "source" | "website"> & {
+  inquiry_id: string;
   timestamp: string;
 };
 
-export type BuiltEmail = {
-  subject: string;
-  body: string;
-};
+export type BuiltEmail = { subject: string; body: string };

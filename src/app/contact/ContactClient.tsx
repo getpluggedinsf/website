@@ -2,521 +2,228 @@
 
 import { useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import {
-  INPUT_CLASS,
-  type DownNow,
-  type Intent,
-  type PreferredContact,
-  type SpaceSize,
-  type Timeline,
-} from "./contactFormConfig";
-import {
-  getDescriptionPlaceholder,
-  getDetailHeading,
-  getIntentFromQuery,
-  getSubmitLabel,
-  isValidEmail,
-} from "./contactFormHelpers";
-import IntentDetails from "./components/IntentDetails";
+import { INPUT_CLASS, TIMELINE_OPTIONS, type Timeline } from "./contactFormConfig";
+import { getIntentFromQuery } from "./contactFormHelpers";
+import { CONTACT_FIELD_LIMITS, isInquiryId, isValidEmail } from "@/lib/contact/validation";
+import type { ContactPayload } from "@/lib/contact/types";
 import IntentOptions from "./components/IntentOptions";
-import PreferenceOptions from "./components/PreferenceOptions";
-import SectionFrame from "./components/SectionFrame";
 
 type ErrorField = "fullName" | "email" | "description";
-type HighlightedFields = Partial<Record<ErrorField, boolean>>;
+type FieldErrors = Partial<Record<ErrorField, string>>;
+type FormState = {
+  intent: ContactPayload["intent"];
+  fullName: string;
+  businessName: string;
+  email: string;
+  phone: string;
+  timeline: Timeline;
+  description: string;
+  website: string;
+};
 
-const INLINE_ERROR_TEXT = "This field is required";
-const CTA_HELPER_TEXT = "Please complete all required fields to submit.";
+function getFieldErrors(form: FormState): FieldErrors {
+  return {
+    ...(!form.fullName.trim()
+      ? { fullName: "Please enter your full name." }
+      : form.fullName.length > CONTACT_FIELD_LIMITS.full_name
+        ? { fullName: "Please limit your full name to 150 characters." } : {}),
+    ...(!form.email.trim()
+      ? { email: "Please enter your email address." }
+      : form.email.length > CONTACT_FIELD_LIMITS.email
+        ? { email: "Please limit your email address to 254 characters." }
+        : !isValidEmail(form.email.trim())
+          ? { email: "Please enter a valid email address." }
+          : {}),
+    ...(!form.description.trim()
+      ? { description: "Please tell us how we can help." }
+      : form.description.length > CONTACT_FIELD_LIMITS.description
+        ? { description: "Please limit your description to 5000 characters." } : {}),
+  };
+}
+
+const headingClass = "font-heading text-xl font-semibold tracking-heading text-[var(--pip-ink)] sm:text-[1.35rem]";
+const labelClass = "text-sm font-medium text-[var(--pip-ink)]";
 
 export default function ContactClient() {
   const sp = useSearchParams();
-  const initialIntent = getIntentFromQuery(sp.get("intent"));
-
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
   const [hasFailedSubmit, setHasFailedSubmit] = useState(false);
-  const [highlightedFields, setHighlightedFields] = useState<HighlightedFields>({});
-  const [primaryErrorField, setPrimaryErrorField] = useState<ErrorField | null>(null);
-
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const inquiryIdRef = useRef<string | null>(null);
   const fullNameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
-
-  const [form, setForm] = useState({
-    intent: initialIntent as Intent,
-
-    fullName: "",
-    businessName: "",
-    email: "",
-    phone: "",
-    preferredContact: "either" as PreferredContact,
-
-    siteAddress: "",
-    timeline: "" as Timeline,
-    description: "",
-
-    assessmentFocus: [] as string[],
-    assessmentConcerns: "",
-
-    troubleshootingIssueTypes: [] as string[],
-    troubleshootingDownNow: "" as DownNow,
-
-    upgradeGoals: [] as string[],
-
-    installationProjectTypes: [] as string[],
-    installationSpaceSize: "" as SpaceSize,
-
-    website: "",
+  const [form, setForm] = useState<FormState>({
+    intent: getIntentFromQuery(sp.get("intent")),
+    fullName: "", businessName: "", email: "", phone: "",
+    timeline: "", description: "", website: "",
   });
 
-
-  function getMissingFields(): ErrorField[] {
-    const missing: ErrorField[] = [];
-
-    if (!form.fullName.trim()) {
-      missing.push("fullName");
-    }
-
-    if (!form.email.trim() || !isValidEmail(form.email.trim())) {
-      missing.push("email");
-    }
-
-    if (!form.description.trim()) {
-      missing.push("description");
-    }
-
-    return missing;
+  function updateForm(patch: Partial<FormState>) {
+    const nextForm = { ...form, ...patch };
+    setForm(nextForm);
+    if (hasFailedSubmit) setErrors(getFieldErrors(nextForm));
   }
 
-  function scrollToField(el: HTMLElement | null) {
-    if (!el) return;
-
-    el.scrollIntoView({
-      behavior: "smooth",
-      block: "center",
-    });
-
-    window.setTimeout(() => {
-      if ("focus" in el && typeof el.focus === "function") {
-        el.focus();
-      }
-    }, 250);
-  }
-
-  function focusFirstMissingField(field: ErrorField | null) {
-    if (field === "fullName") {
-      scrollToField(fullNameRef.current);
-      return;
-    }
-
-    if (field === "email") {
-      scrollToField(emailRef.current);
-      return;
-    }
-
-    if (field === "description") {
-      scrollToField(descriptionRef.current);
-    }
-  }
-
-  function updateHighlightsAfterChange(nextForm: typeof form) {
-    if (!hasFailedSubmit) return;
-
-    const nextHighlighted: HighlightedFields = {};
-
-    if (!nextForm.fullName.trim()) {
-      nextHighlighted.fullName = true;
-    }
-
-    if (!nextForm.email.trim() || !isValidEmail(nextForm.email.trim())) {
-      nextHighlighted.email = true;
-    }
-
-    if (!nextForm.description.trim()) {
-      nextHighlighted.description = true;
-    }
-
-    const firstRemainingMissing =
-      (nextHighlighted.fullName && "fullName") ||
-      (nextHighlighted.email && "email") ||
-      (nextHighlighted.description && "description") ||
-      null;
-
-    setHighlightedFields(nextHighlighted);
-    setPrimaryErrorField(firstRemainingMissing);
-  }
-
-  const onSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const onSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
     if (status === "submitting") return;
-
-    const missingFields = getMissingFields();
-
-    if (missingFields.length > 0) {
-      const nextHighlighted: HighlightedFields = {};
-      missingFields.forEach((field) => {
-        nextHighlighted[field] = true;
-      });
-
+    const nextErrors = getFieldErrors(form);
+    setErrors(nextErrors);
+    const firstField = (["fullName", "email", "description"] as const).find((field) => nextErrors[field]);
+    if (firstField) {
       setHasFailedSubmit(true);
-      setHighlightedFields(nextHighlighted);
-      setPrimaryErrorField(missingFields[0]);
-      focusFirstMissingField(missingFields[0]);
+      const element = { fullName: fullNameRef, email: emailRef, description: descriptionRef }[firstField].current;
+      element?.scrollIntoView({ behavior: "smooth", block: "center" });
+      window.setTimeout(() => element?.focus({ preventScroll: true }), 250);
       return;
     }
-
-    setHighlightedFields({});
-    setPrimaryErrorField(null);
     setStatus("submitting");
     setErrorMsg("");
-
     try {
-      const res = await fetch("/api/contact", {
+      // Reuse the reference after an uncertain response; this is correlation, not deduplication.
+      inquiryIdRef.current ??= globalThis.crypto?.randomUUID?.() ?? null;
+      const payload: ContactPayload = {
+        inquiry_id: inquiryIdRef.current || undefined,
+        source: "contact",
+        intent: form.intent,
+        full_name: form.fullName.trim(),
+        business_name: form.businessName.trim() || undefined,
+        email: form.email.trim(),
+        phone: form.phone.trim() || undefined,
+        timeline: form.timeline || undefined,
+        description: form.description.trim(),
+        website: form.website,
+        timestamp: new Date().toISOString(),
+      };
+      const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          source: "contact",
-          intent: form.intent,
-
-          full_name: form.fullName.trim(),
-          business_name: form.businessName.trim() || undefined,
-          email: form.email.trim(),
-          phone: form.phone.trim() || undefined,
-          preferred_contact: form.preferredContact,
-
-          site_address: form.siteAddress.trim() || undefined,
-          timeline: form.timeline || undefined,
-          description: form.description.trim(),
-
-          assessment_focus: form.assessmentFocus,
-          assessment_concerns: form.assessmentConcerns.trim() || undefined,
-
-          troubleshooting_issue_types: form.troubleshootingIssueTypes,
-          troubleshooting_down_now: form.troubleshootingDownNow || undefined,
-
-          upgrade_goals: form.upgradeGoals,
-
-          installation_project_types: form.installationProjectTypes,
-          installation_space_size: form.installationSpaceSize || undefined,
-
-          website: form.website,
-          timestamp: new Date().toISOString(),
-        }),
+        body: JSON.stringify(payload),
       });
-
-      const data = await res.json();
-
-      if (!res.ok || !data?.ok) {
-        throw new Error(data?.error || "Request failed.");
+      const data = await response.json();
+      if (typeof data?.inquiry_id === "string" && isInquiryId(data.inquiry_id)) {
+        inquiryIdRef.current = data.inquiry_id;
       }
-
+      if (!response.ok || !data?.ok) {
+        setErrorMsg(typeof data?.error === "string" ? data.error : "Please try again later.");
+        setStatus("error");
+        return;
+      }
       setStatus("success");
-    } catch (err) {
+    } catch {
       setStatus("error");
-      setErrorMsg(err instanceof Error ? err.message : "Something went wrong.");
+      setErrorMsg("Unable to send your inquiry. Please try again later.");
     }
   };
 
-  const errorInputClass =
-    "border-[var(--pip-orange)] bg-orange-50 focus:border-[var(--pip-orange)] focus:ring-2 focus:ring-[var(--pip-orange)]/25";
+  const errorInputClass = "border-[var(--pip-orange)] bg-orange-50 focus:border-[var(--pip-orange)] focus:ring-2 focus:ring-[var(--pip-orange)]/25";
 
   return (
     <section className="bg-[var(--pip-bg-mid)]">
       <main className="mx-auto max-w-6xl px-6 py-14 sm:py-16 lg:px-8 lg:py-20">
         <div className="mx-auto max-w-4xl">
           <h1 className="font-heading text-3xl font-semibold tracking-heading text-[var(--pip-ink)] sm:text-4xl">
-            Contact
+            Let&apos;s discuss your project.
           </h1>
-          <h2 className="mt-4 font-heading text-xl font-semibold tracking-heading text-[var(--pip-ink)] sm:text-2xl">
-            Tell us a little about what you need.
-          </h2>
-          <p className="mt-3 max-w-2xl text-[var(--pip-ink)]/80">
-            A short description is enough to get started. We’ll review your message and get
-            back to you within one business day.
-          </p>
+          <div className="mt-3 max-w-2xl space-y-4 text-[var(--pip-ink)]/80">
+            <p>Whether you&apos;re opening a new location, planning network improvements, or dealing with a connectivity problem, tell us a little about what you&apos;re working on.</p>
+            <p>You don&apos;t need to know exactly which service you need. A short description is enough to get started, and we&apos;ll respond within one business day.</p>
+          </div>
         </div>
-
         <div className="mx-auto mt-10 max-w-4xl rounded-2xl border border-[var(--pip-border)] bg-[var(--pip-bg-light)] shadow-[8px_14px_26px_rgba(22,33,58,0.10)]">
           <div className="p-5 sm:p-7 lg:p-8">
-            {status === "success" && (
-              <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-[var(--pip-ink)]">
-                <div className="font-semibold">Thanks — we’ve received your message.</div>
-                <div className="mt-1 text-sm text-slate-700">
-                  We’ll get back to you within one business day.
+            <div role="status" aria-live="polite" aria-atomic="true">
+              {status === "success" && (
+                <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-[var(--pip-ink)]">
+                  <h2 className="font-semibold">Thanks — we&apos;ve received your message.</h2>
+                  <p className="mt-1 text-sm text-slate-700">We&apos;ll review your inquiry and respond within one business day.</p>
                 </div>
-              </div>
-            )}
-
-            {status === "error" && (
-              <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-[var(--pip-ink)]">
-                <div className="font-semibold">Something went wrong.</div>
-                <div className="mt-1 text-sm text-slate-700">
-                  {errorMsg || "Please try again."}
+              )}
+            </div>
+            <div role="alert" aria-atomic="true">
+              {status === "error" && (
+                <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-[var(--pip-ink)]">
+                  <div className="font-semibold">Something went wrong.</div>
+                  <p className="mt-1 text-sm text-slate-700">{errorMsg}</p>
                 </div>
-              </div>
-            )}
-
-            {(status === "idle" || status === "submitting" || status === "error") && (
-              <form onSubmit={onSubmit} className="grid gap-8 sm:gap-9">
-                <div className="hidden">
+              )}
+            </div>
+            {status !== "success" && (
+              <form onSubmit={onSubmit} noValidate aria-busy={status === "submitting"} className="grid gap-8 sm:gap-9">
+                <div className="hidden" aria-hidden="true">
                   <label htmlFor="website">Website</label>
-                  <input
-                    id="website"
-                    type="text"
-                    value={form.website}
-                    onChange={(e) => {
-                      const nextForm = { ...form, website: e.target.value };
-                      setForm(nextForm);
-                      updateHighlightsAfterChange(nextForm);
-                    }}
-                  />
+                  <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" value={form.website} onChange={(e) => updateForm({ website: e.target.value })} />
                 </div>
-
-                <SectionFrame title="Request type">
-                  <IntentOptions
-                    intent={form.intent}
-                    onChange={(intent) => {
-                      const nextForm = { ...form, intent };
-                      setForm(nextForm);
-                      updateHighlightsAfterChange(nextForm);
-                    }}
-                  />
-                </SectionFrame>
-
-                <SectionFrame
-                  title="Contact information"
-                  description="We’ll use this information to follow up about your request."
-                >
+                <section className="space-y-4" aria-labelledby="request-heading">
+                  <div className="flex items-center gap-4">
+                    <h2 id="request-heading" className={headingClass}>What would you like to discuss?</h2>
+                    <div aria-hidden="true" className="h-px flex-1 bg-[var(--pip-border)]" />
+                  </div>
+                  <IntentOptions intent={form.intent} onChange={(intent) => updateForm({ intent })} />
+                </section>
+                <section className="space-y-4" aria-labelledby="contact-heading">
+                  <div className="flex items-center gap-4">
+                    <h2 id="contact-heading" className={headingClass}>Your contact information</h2>
+                    <div aria-hidden="true" className="h-px flex-1 bg-[var(--pip-border)]" />
+                  </div>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="grid gap-1.5 sm:col-span-2">
-                      <label className="text-sm font-medium text-[var(--pip-ink)]">
-                        Full Name <span className="text-[var(--pip-orange)]">*</span>
-                      </label>
-                      <input
-                        ref={fullNameRef}
-                        className={`${INPUT_CLASS} ${
-                          highlightedFields.fullName ? errorInputClass : ""
-                        }`}
-                        value={form.fullName}
-                        onChange={(e) => {
-                          const nextForm = { ...form, fullName: e.target.value };
-                          setForm(nextForm);
-                          updateHighlightsAfterChange(nextForm);
-                        }}
-                        autoComplete="name"
-                        aria-invalid={!!highlightedFields.fullName}
-                        aria-describedby={
-                          primaryErrorField === "fullName" ? "fullName-error" : undefined
-                        }
-                      />
-                      {primaryErrorField === "fullName" && (
-                        <div id="fullName-error" className="text-sm text-[var(--pip-orange)]">
-                          {INLINE_ERROR_TEXT}
-                        </div>
-                      )}
+                      <label htmlFor="full-name" className={labelClass}>Full name <span aria-hidden="true" className="text-[var(--pip-orange)]">*</span></label>
+                      <input id="full-name" maxLength={CONTACT_FIELD_LIMITS.full_name} name="full_name" type="text" required ref={fullNameRef} autoComplete="name" value={form.fullName} onChange={(e) => updateForm({ fullName: e.target.value })} className={`${INPUT_CLASS} ${errors.fullName ? errorInputClass : ""}`} aria-invalid={!!errors.fullName} aria-describedby={errors.fullName ? "full-name-error" : undefined} />
+                      {errors.fullName && <p id="full-name-error" className="text-sm text-[var(--pip-orange)]">{errors.fullName}</p>}
                     </div>
-
                     <div className="grid gap-1.5 sm:col-span-2">
-                      <label className="text-sm font-medium text-[var(--pip-ink)]">
-                        Business Name
-                      </label>
-                      <input
-                        className={INPUT_CLASS}
-                        value={form.businessName}
-                        onChange={(e) => {
-                          const nextForm = { ...form, businessName: e.target.value };
-                          setForm(nextForm);
-                          updateHighlightsAfterChange(nextForm);
-                        }}
-                        autoComplete="organization"
-                      />
+                      <label htmlFor="business-name" className={labelClass}>Business name</label>
+                      <input id="business-name" maxLength={CONTACT_FIELD_LIMITS.business_name} name="business_name" type="text" autoComplete="organization" value={form.businessName} onChange={(e) => updateForm({ businessName: e.target.value })} className={INPUT_CLASS} />
                     </div>
-
                     <div className="grid gap-1.5">
-                      <label className="text-sm font-medium text-[var(--pip-ink)]">
-                        Email <span className="text-[var(--pip-orange)]">*</span>
-                      </label>
-                      <input
-                        ref={emailRef}
-                        className={`${INPUT_CLASS} ${
-                          highlightedFields.email ? errorInputClass : ""
-                        }`}
-                        value={form.email}
-                        onChange={(e) => {
-                          const nextForm = { ...form, email: e.target.value };
-                          setForm(nextForm);
-                          updateHighlightsAfterChange(nextForm);
-                        }}
-                        autoComplete="email"
-                        inputMode="email"
-                        placeholder="name@company.com"
-                        aria-invalid={!!highlightedFields.email}
-                        aria-describedby={
-                          primaryErrorField === "email" ? "email-error" : undefined
-                        }
-                      />
-                      {primaryErrorField === "email" && (
-                        <div id="email-error" className="text-sm text-[var(--pip-orange)]">
-                          {INLINE_ERROR_TEXT}
-                        </div>
-                      )}
+                      <label htmlFor="email" className={labelClass}>Email <span aria-hidden="true" className="text-[var(--pip-orange)]">*</span></label>
+                      <input id="email" maxLength={CONTACT_FIELD_LIMITS.email} name="email" type="email" inputMode="email" required ref={emailRef} autoComplete="email" placeholder="name@company.com" value={form.email} onChange={(e) => updateForm({ email: e.target.value })} className={`${INPUT_CLASS} ${errors.email ? errorInputClass : ""}`} aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-error" : undefined} />
+                      {errors.email && <p id="email-error" className="text-sm text-[var(--pip-orange)]">{errors.email}</p>}
                     </div>
-
                     <div className="grid gap-1.5">
-                      <label className="text-sm font-medium text-[var(--pip-ink)]">Phone</label>
-                      <input
-                        className={INPUT_CLASS}
-                        value={form.phone}
-                        onChange={(e) => {
-                          const nextForm = { ...form, phone: e.target.value };
-                          setForm(nextForm);
-                          updateHighlightsAfterChange(nextForm);
-                        }}
-                        autoComplete="tel"
-                        inputMode="tel"
-                        placeholder="(415) 555-0123"
-                      />
-                      <div className="text-xs text-[var(--pip-ink)]/72">
-                        Optional (helpful for faster coordination)
-                      </div>
+                      <label htmlFor="phone" className={labelClass}>Phone</label>
+                      <input id="phone" maxLength={CONTACT_FIELD_LIMITS.phone} name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="(415) 555-0123" value={form.phone} onChange={(e) => updateForm({ phone: e.target.value })} className={INPUT_CLASS} />
                     </div>
                   </div>
-
-                  <div className="mt-5">
-                    <PreferenceOptions
-                      value={form.preferredContact}
-                      onChange={(preferredContact) => {
-                        const nextForm = { ...form, preferredContact };
-                        setForm(nextForm);
-                        updateHighlightsAfterChange(nextForm);
-                      }}
-                    />
+                </section>
+                <section className="space-y-4" aria-labelledby="project-heading">
+                  <div className="flex items-center gap-4">
+                    <h2 id="project-heading" className={headingClass}>Tell us about your project or question</h2>
+                    <div aria-hidden="true" className="h-px flex-1 bg-[var(--pip-border)]" />
                   </div>
-                </SectionFrame>
-
-                <SectionFrame title="Project details">
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="grid gap-1.5">
-                      <label className="text-sm font-medium text-[var(--pip-ink)]">
-                        Site Address
-                      </label>
-                      <input
-                        className={INPUT_CLASS}
-                        value={form.siteAddress}
-                        onChange={(e) => {
-                          const nextForm = { ...form, siteAddress: e.target.value };
-                          setForm(nextForm);
-                          updateHighlightsAfterChange(nextForm);
-                        }}
-                        placeholder="Street address or neighborhood in San Francisco"
-                        autoComplete="street-address"
-                      />
-                    </div>
-
-                    <div className="grid gap-1.5">
-                      <label className="text-sm font-medium text-[var(--pip-ink)]">
-                        Timeline
-                      </label>
-                      <select
-                        className={INPUT_CLASS}
-                        value={form.timeline}
-                        onChange={(e) => {
-                          const nextForm = {
-                            ...form,
-                            timeline: e.target.value as Timeline,
-                          };
-                          setForm(nextForm);
-                          updateHighlightsAfterChange(nextForm);
-                        }}
-                      >
+                      <label htmlFor="timeline" className={labelClass}>Timeline</label>
+                      <select id="timeline" name="timeline" value={form.timeline} onChange={(e) => updateForm({ timeline: e.target.value as Timeline })} className={INPUT_CLASS}>
                         <option value="">Select a timeline</option>
-                        <option value="asap">ASAP</option>
-                        <option value="this_week">This week</option>
-                        <option value="this_month">This month</option>
-                        <option value="just_exploring">Just exploring</option>
+                        {TIMELINE_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                       </select>
                     </div>
-
                     <div className="grid gap-1.5 sm:col-span-2">
-                      <label className="text-sm font-medium text-[var(--pip-ink)]">
-                        Description <span className="text-[var(--pip-orange)]">*</span>
-                      </label>
-                      <textarea
-                        ref={descriptionRef}
-                        className={`${INPUT_CLASS} min-h-[140px] ${
-                          highlightedFields.description ? errorInputClass : ""
-                        }`}
-                        value={form.description}
-                        onChange={(e) => {
-                          const nextForm = { ...form, description: e.target.value };
-                          setForm(nextForm);
-                          updateHighlightsAfterChange(nextForm);
-                        }}
-                        placeholder={getDescriptionPlaceholder(form.intent)}
-                        aria-invalid={!!highlightedFields.description}
-                        aria-describedby={
-                          primaryErrorField === "description"
-                            ? "description-error"
-                            : undefined
-                        }
-                      />
-                      {primaryErrorField === "description" && (
-                        <div
-                          id="description-error"
-                          className="text-sm text-[var(--pip-orange)]"
-                        >
-                          {INLINE_ERROR_TEXT}
-                        </div>
-                      )}
+                      <label htmlFor="description" className={labelClass}>How can we help? <span aria-hidden="true" className="text-[var(--pip-orange)]">*</span></label>
+                      <textarea id="description" maxLength={CONTACT_FIELD_LIMITS.description} name="description" required ref={descriptionRef} value={form.description} onChange={(e) => updateForm({ description: e.target.value })} placeholder="Tell us a little about your project, the issue you're experiencing, or the questions you'd like to discuss. You don't need to have all the details figured out." className={`${INPUT_CLASS} min-h-[140px] ${errors.description ? errorInputClass : ""}`} aria-invalid={!!errors.description} aria-describedby={errors.description ? "description-error" : undefined} />
+                      {errors.description && <p id="description-error" className="text-sm text-[var(--pip-orange)]">{errors.description}</p>}
                     </div>
                   </div>
-                </SectionFrame>
-
-                {form.intent !== "general" && (
-                  <SectionFrame title={getDetailHeading(form.intent)}>
-                    <IntentDetails
-                      form={form}
-                      setForm={setForm as React.Dispatch<
-                        React.SetStateAction<{
-                          intent: Intent;
-                          assessmentFocus: string[];
-                          assessmentConcerns: string;
-                          troubleshootingIssueTypes: string[];
-                          troubleshootingDownNow: DownNow;
-                          upgradeGoals: string[];
-                          installationProjectTypes: string[];
-                          installationSpaceSize: SpaceSize;
-                        }>
-                      >}
-                    />
-                  </SectionFrame>
-                )}
-
+                </section>
                 <div className="space-y-5 pt-4 pb-2">
-                  <div className="text-center text-sm text-[var(--pip-ink)]/78">
-                    We’ll only use your information to follow up about this request.
-                  </div>
-
+                  <p className="text-center text-sm text-[var(--pip-ink)]/78">We&apos;ll use your information to respond to your inquiry.</p>
                   <div className="grid justify-items-start gap-3">
-                    <button
-                      type="submit"
-                      className="btn-tap w-auto rounded-md border border-transparent bg-[var(--pip-orange)] px-6 text-white hover:opacity-90"
-                    >
-                      {status === "submitting" ? "Submitting…" : getSubmitLabel(form.intent)}
+                    <button type="submit" disabled={status === "submitting"} className="btn-tap w-auto rounded-md border border-transparent bg-[var(--pip-orange)] px-6 text-white hover:opacity-90 disabled:cursor-wait">
+                      {status === "submitting" ? "Submitting…" : "Send Inquiry"}
                     </button>
-
-                    {hasFailedSubmit && Object.keys(highlightedFields).length > 0 && (
-                      <div className="text-sm text-[var(--pip-orange)]">
-                        {CTA_HELPER_TEXT}
-                      </div>
-                    )}
+                    <p role="status" className="text-sm text-[var(--pip-orange)]">
+                      {status === "submitting" ? "Submitting your inquiry…" : hasFailedSubmit && Object.keys(errors).length > 0 ? "Please complete all required fields to submit." : ""}
+                    </p>
                   </div>
                 </div>
               </form>
             )}
           </div>
         </div>
-
         <div className="h-12 sm:h-16" />
       </main>
     </section>

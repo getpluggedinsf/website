@@ -1,10 +1,7 @@
 import {
-  Gauge,
+  CircleAlert,
+  Construction,
   Waypoints,
-  TabletSmartphone,
-  Users,
-  WifiOff,
-  Wrench,
 } from "lucide-react";
 import Section from "@/components/layout/Section";
 import SectionHeading from "@/components/layout/SectionHeading";
@@ -12,87 +9,67 @@ import Surface from "@/components/layout/Surface";
 
 const problems = [
   {
-    title: "POS disruptions",
-    body: "Terminals that occasionally lag or disconnect during service.",
-    icon: TabletSmartphone,
+    title: "Overlooked Requirements, Costly Changes",
+    body: "Network connections, equipment locations, or other infrastructure needs missed during planning can mean opening up finished walls, adding unexpected installation work, or delaying your opening.",
+    icon: Construction,
   },
   {
-    title: "Peak-hour slowdowns",
-    body: "Wi-Fi performance drops during lunch or dinner rush.",
-    icon: Gauge,
-    flip: true
-  },
-  {
-    title: "Coverage gaps",
-    body: "Dead zones in patios, kitchens, or back offices.",
-    icon: WifiOff,
-  },
-  {
-    title: "Guest traffic interference",
-    body: "Guest usage affects internal systems and business-critical devices.",
-    icon: Users,
-  },
-  {
-    title: "Unstructured growth",
-    body: "Equipment gets added over time without a clear network plan.",
+    title: "When Vendors Aren't on the Same Page",
+    body: "Your POS, internet, Wi-Fi, and security providers may each have different requirements and assumptions about who's responsible for what. Without coordination, gaps can surface late, creating delays, extra costs, and last-minute decisions.",
     icon: Waypoints,
   },
   {
-    title: "Temporary fixes",
-    body: "Mesh systems or consumer Wi-Fi gear don’t address the root problem.",
-    icon: Wrench,
+    title: "Locked Into the Wrong Service",
+    body: "An internet or managed-network service may seem like the right choice until you discover it doesn't support an important business requirement. By then, you may be committed to an expensive contract, face costly upgrades, or have limited flexibility to make changes.",
+    icon: CircleAlert,
   },
 ];
 
 export default function Problems() {
   return (
     <Section tone="light" padded="lg">
-      <SectionHeading
-        align="center"
-        title="Signs Your Network May Be Struggling"
-        body="Network problems rarely begin as full outages. More often, they show up first as recurring friction that disrupts daily operations."
-      />
+      <Surface tone="white" padding="sm" radius="md" border shadow={false} className="sm:p-6 lg:p-8">
+        <SectionHeading
+          align="center"
+          title="When Network Planning Falls Short"
+          body="POS systems, business and guest Wi-Fi, security cameras, and other technologies often rely on the same network infrastructure. When their requirements aren't considered together, businesses can face unexpected installation work, equipment conflicts, or service limitations."
+        />
 
-      <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {problems.map((problem) => {
-          const Icon = problem.icon;
+        <div className="mt-10 grid grid-cols-1 divide-y divide-[var(--pip-border)] lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+          {problems.map((problem) => {
+            const Icon = problem.icon;
 
-          return (
-            <Surface
-              key={problem.title}
-              className="h-full bg-white transition duration-200 hover:-translate-y-0.5 hover:border-[var(--pip-ink)] hover:shadow-sm"
-              padding="md"
-              radius="md"
-              border
-              shadow={false}
-            >
-              <div className="flex h-full flex-col items-center text-center">
-                <Icon
-                  className={`mb-4 h-7 w-7 text-[var(--pip-orange)]/90 ${problem.flip ? "scale-x-[-1]" : ""}`}
-                  strokeWidth={1.8}
-                  aria-hidden="true"
-                />
-
-                <h3 className="text-[22px] font-semibold leading-snug text-[var(--pip-ink)]">
-                  {problem.title}
-                </h3>
-
-                <p className="mt-1 max-w-[26ch] text-[17px] leading-relaxed text-slate-700 flex-grow">
+            return (
+              <div
+                key={problem.title}
+                className="min-w-0 py-6 text-left first:pt-0 last:pb-0 lg:px-6 lg:py-0 lg:first:pl-0 lg:last:pr-0"
+              >
+                <div className="flex items-start gap-3">
+                  <Icon
+                    className="mt-1 h-7 w-7 shrink-0 text-[var(--pip-orange)]/90"
+                    strokeWidth={1.8}
+                    aria-hidden="true"
+                  />
+                  <h3 className="min-w-0 text-[22px] font-semibold leading-snug text-[var(--pip-ink)] lg:min-h-[2lh]">
+                    {problem.title}
+                  </h3>
+                </div>
+                <p className="mt-4 text-[17px] leading-relaxed text-slate-700">
                   {problem.body}
                 </p>
               </div>
-            </Surface>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
 
-      <div className="mx-auto mt-10 max-w-3xl">
-        <p className="text-center text-base font-medium leading-relaxed text-[var(--pip-ink)] md:text-lg">
-          When connectivity becomes unpredictable, attention shifts away from
-          customers, staff, and daily operations. Understanding what is happening in
-          the network is the first step toward restoring stability.
-        </p>
-      </div>
+        <div className="mx-auto mt-10 max-w-3xl">
+          <p className="text-center text-base font-medium leading-relaxed text-[var(--pip-ink)] md:text-lg">
+            Identifying network requirements early can help prevent costly rework,
+            clarify vendor responsibilities, and avoid unsuitable equipment or service
+            commitments—before decisions become difficult or expensive to change.
+          </p>
+        </div>
+      </Surface>
     </Section>
   );
 }

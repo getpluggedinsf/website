@@ -23,6 +23,31 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: "/services/network-assessment",
+        destination: "/services/network-maintenance-support",
+        permanent: true,
+      },
+      {
+        source: "/services/network-troubleshooting",
+        destination: "/services/network-maintenance-support",
+        permanent: true,
+      },
+      {
+        source: "/services/network-installation",
+        destination: "/services/network-design-implementation",
+        permanent: true,
+      },
+      {
+        source: "/services/guest-wifi-pos",
+        destination: "/services/network-design-implementation",
+        permanent: true,
+      },
+      {
+        source: "/request-help",
+        destination: "/contact?intent=general",
+        permanent: true,
+      },
+      {
         source: "/bcard",
         destination:
           "/?utm_source=bcard&utm_medium=qr&utm_campaign=offline",

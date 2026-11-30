@@ -2,14 +2,14 @@ import { Suspense } from "react";
 import ContactClient from "./ContactClient";
 
 export const metadata = {
-  title: "Schedule a Network Assessment",
+  title: "Contact",
   description:
-    "Request a network assessment or get in touch to discuss Wi-Fi and network reliability for your business.",
+    "Contact PluggedIn Pros to discuss network infrastructure planning, implementation, troubleshooting, or improvements for your San Francisco restaurant or small business.",
   alternates: { canonical: "/contact" },
   openGraph: {
-    title: "Schedule a Network Assessment",
+    title: "Contact",
     description:
-      "Request a network assessment or get in touch to discuss Wi-Fi and network reliability for your business.",
+      "Contact PluggedIn Pros to discuss network infrastructure planning, implementation, troubleshooting, or improvements for your San Francisco restaurant or small business.",
     url: "/contact",
   },
 };
